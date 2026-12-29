@@ -1,63 +1,167 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>Fish Results</title>
-  <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
-  <style>
-    :root{--bg:#09101b;--card:#131c2b;--card2:#1d283c;--text:#edf4f9;--muted:#91a3b1;--green:#62e89a;--red:#f66763}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.app{max-width:560px;margin:auto;padding:22px 16px 90px}h1{font-size:26px;margin:4px 0 2px}h2{font-size:18px;margin:22px 0 10px}.muted{color:var(--muted)}.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}.summary{display:flex;justify-content:space-between;align-items:center}.summary strong{color:var(--green);font-size:25px}button,select,input{width:100%;min-height:48px;border:0;border-radius:12px;font:inherit}button{background:var(--green);color:#07100c;font-weight:700;margin-top:10px}button.secondary{background:var(--card2);color:var(--text)}button.small{width:auto;min-height:34px;padding:5px 10px;margin:0;background:var(--card2);color:var(--text);font-size:12px}select,input{background:var(--card2);color:var(--text);padding:0 14px;outline:none}label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #263247}.row:last-child{border-bottom:0}.plus{color:var(--green)}.minus{color:var(--red)}.nav{position:fixed;bottom:0;left:0;right:0;background:#101a29;display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}.nav button{margin:0;min-height:42px;background:transparent;color:var(--muted);font-size:12px}.nav button.active{color:var(--green)}.hidden{display:none!important}.error{color:var(--red);margin-top:12px}.loading{color:var(--muted);padding:30px 0;text-align:center}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.details{background:var(--card2);border-radius:12px;padding:12px;margin:8px 0}.filter-title{font-size:12px;color:var(--muted);margin:14px 0 6px}.radio-group{display:flex;gap:6px;overflow:auto}.radio-group label{margin:0;flex:0 0 auto}.radio-group input{position:absolute;opacity:0;pointer-events:none}.radio-group span{display:block;background:var(--card2);color:var(--muted);border-radius:10px;padding:10px 12px;white-space:nowrap}.radio-group input:checked+span{background:var(--green);color:#07100c;font-weight:700}.picker{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border-radius:12px;padding:0 14px;min-height:48px;cursor:pointer}.picker button{width:auto;background:transparent;color:var(--green);margin:0;padding:0}.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;z-index:10}.modal{width:100%;max-width:560px;margin:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px 28px;max-height:82vh}.modal-head{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:700;margin-bottom:12px}.modal-close{width:auto;background:transparent;color:var(--muted);margin:0;padding:0;font-size:26px}.player-list{margin-top:10px;max-height:52vh;overflow:auto}.player-option{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;color:var(--text);border-bottom:1px solid #263247;border-radius:0;text-align:left;margin:0;padding:13px 0}.player-option small{color:var(--muted)}
-  .modal{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 24px)}.table-output{white-space:pre;overflow:auto;background:var(--card2);border-radius:12px;padding:12px;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);max-height:48vh;min-height:0;flex:1}.table-image{width:100%;height:auto;max-height:42vh;object-fit:contain;overflow:auto;background:var(--card2);border-radius:12px;margin-top:8px}.post-output{width:100%;min-height:220px;resize:vertical;background:var(--card2);color:var(--text);border:0;border-radius:12px;padding:12px;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;outline:none}
-  .full{width:100%;margin-top:10px}small{display:block;color:var(--muted)}summary{padding:14px 0;cursor:pointer}button:disabled{opacity:.5}
-  </style>
-</head>
-<body>
-<main class="app"><h1>Результаты фишей</h1><div class="muted" id="subtitle">Загрузка данных…</div><section id="view"><div class="loading">Загрузка…</div></section><div id="error" class="error"></div></main><div id="modalRoot"></div>
-<nav class="nav"><button class="active" data-tab="summary">Итоги</button><button data-tab="history">История</button><button id="profileTab" class="hidden" data-tab="profile">Профиль</button><button class="hidden" id="playersTab" data-tab="players">Игроки</button><button id="adminTab" class="hidden" data-tab="add">＋ Игра</button></nav>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://telegram.org/js/telegram-web-app.js"></script><title>Результаты фишей · 2.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e13;color:#eff4f7;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;--g:#65e8ba;--m:#94a5b4;--b:#202c36;--r:#ff888c}main,nav{max-width:550px;margin:auto;background:#0e151d}main{min-height:100vh;padding:18px 15px 115px}header,.row,.flex,nav{display:flex;align-items:center;gap:9px}header,.row,nav{justify-content:space-between}header{margin-bottom:23px}h1,h2,h3,p{margin:0}h1{font-size:clamp(16px,4.7vw,21px);letter-spacing:-.7px}h2{font-size:21px;letter-spacing:-.6px;margin:21px 0 14px}h3{font-size:16px;margin:12px 0}button,input,select,textarea{font:inherit;color:inherit;background:var(--b);border:0;border-radius:12px;padding:12px;min-width:0}button,select{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}button:hover{filter:brightness(1.15)}select{font-size:13px;padding:10px 6px}small,.m,footer{font-size:12px;color:var(--m);line-height:1.55}small{display:block}.pos{color:var(--g)}.neg{color:var(--r)}.primary,.on{background:var(--g);color:#08231d}.pill{border-radius:24px;padding:8px 11px;font-size:12px}.card,.hero{background:#16202b;border:1px solid #22303c;border-radius:19px;padding:15px;margin:12px 0}.hero{background:radial-gradient(ellipse at 90% 15%,#19433e,transparent 70%),#12272a;border-color:#235047;cursor:pointer}.hero small{color:#afcfc7}.big{font-size:31px;font-weight:730;letter-spacing:-1px;margin:5px 0}.hero svg{width:100%;display:block}.hero .row:last-child{border-top:1px solid #30504e;padding-top:10px;margin-top:8px}.seg{display:flex;gap:2px;background:#17212c;padding:3px;border-radius:12px;flex:1}.seg button{flex:1;padding:9px 3px;background:none;color:var(--m);font-size:13px}.seg .on{background:#31404d;color:white;border-radius:9px}.plain{background:none;color:var(--g);padding:7px 0;font-size:13px}.list{background:#151f29;border-radius:17px;padding:0 12px}.line{padding:13px 0;border-radius:0;border-bottom:1px solid #25313c;background:none;width:100%;text-align:left;font-weight:500}.line:last-child{border:0}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.rank{width:20px;text-align:center;font-size:13px;color:var(--m)}.ava{display:grid;place-items:center;border-radius:50%;width:33px;height:33px;font-weight:700;font-size:14px}.right{text-align:right}.full,input,textarea{width:100%;margin:6px 0}nav{position:fixed;bottom:0;left:0;right:0;background:#131d27f7;border-top:1px solid #293844;padding:9px 6px calc(10px + env(safe-area-inset-bottom))}nav button{background:none;padding:5px 2px;color:var(--m);font-size:11px;flex:1}nav svg{display:block;margin:0 auto 5px}nav .add{flex:0 0 46px;background:var(--g);color:#08231d;border-radius:16px;font-size:27px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.tile{background:#192530;border-radius:15px;padding:14px;text-align:left;overflow-wrap:anywhere}.tile b{display:block;margin:6px 0;font-size:17px}dialog{background:#131e29;color:inherit;border:none;border-radius:22px;width:min(96%,510px);max-height:88dvh;padding:17px}dialog::backdrop{background:#02070bc9}dialog h2{margin:0}textarea{height:44vh;resize:vertical;line-height:1.5}footer{text-align:center;margin:24px 0}#note{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#dbfff1;color:#12211b;border-radius:12px;padding:12px;width:max-content;max-width:90%}#note:empty{display:none}.entry{width:95px;text-align:right}.chart{width:100%}.badge{color:#f7ce79;font-weight:700}label{display:block;margin-top:10px}p{line-height:1.5}summary{cursor:pointer}
+</style>
+<main><header><div class="flex"><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#65e8ba"/><path fill="#09231d" d="M6 12 14 17 Q24 6 35 20 24 34 14 23L6 28Q10 20 6 12"/><circle cx="27" cy="18" r="2" fill="#65e8ba"/></svg><h1>Результаты фишей</h1></div><button id="role" class="pill" onclick="start()"></button></header><section id="app">Загрузка…</section><footer>Результаты фишей · 2.0</footer></main><nav id="nav"></nav><dialog id="pop"></dialog><div id="note"></div>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbxdUHAbbKInLGavp4JFihlHCVjiuX_rTXNvrFBpDCCJ8cy6Bw-jSjV6JX0v0S06dM8K0A/exec';
-const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()};
-const rub=n=>n==null?'—':`${n>0?'+':''}${Number(n).toLocaleString('ru-RU')} ₽`;
-const shortRub=n=>n==null?'—':`${n>0?'+':''}${Number(n).toLocaleString('ru-RU')} ₽`;
-let state={viewer:{isAdmin:false},standings:[],games:[],players:[],results:[],filters:{year:'',quarter:''}};
-const view=document.getElementById('view'),error=document.getElementById('error');
-const playerById=id=>state.players.find(p=>String(p.id)===String(id));
-const dateRu=d=>{const x=new Date(`${d}T00:00:00`);return Number.isNaN(x.getTime())?d:x.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})};
-const sortedGames=()=>state.games.map((g,i)=>({...g,_i:i})).sort((a,b)=>String(a.game_date).localeCompare(String(b.game_date))||a._i-b._i);
-const gameNumber=g=>{const seasonGames=sortedGames().filter(x=>String(x.year)===String(g.year));const i=seasonGames.findIndex(x=>String(x.id)===String(g.id));return i<0?'—':i+1};
-const gameLabel=g=>`Игра №${gameNumber(g)} от ${dateRu(g.game_date)}`;
-const mention=p=>p?.telegram_nick?(String(p.telegram_nick).startsWith('@')?p.telegram_nick:'@'+p.telegram_nick):(p?.name||'Игрок');
-async function callApi(action,payload={}){const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,initData:tg?.initData||'',payload})});const data=await res.json();if(data.error)throw new Error(data.error);return data}
-function filteredGames(){return state.games.filter(g=>(!state.filters.year||String(g.year)===state.filters.year)&&(!state.filters.quarter||String(g.season)===state.filters.quarter))}
-function standingsFor(games){const ids=new Set(games.map(g=>String(g.id))),by={};state.results.filter(r=>ids.has(String(r.game_id))).forEach(r=>(by[String(r.player_id)]??=[]).push(Number(r.amount_rub)));return state.players.map(p=>{const v=by[String(p.id)]||[],t=v.reduce((a,b)=>a+b,0);return v.length?{...p,total_rub:t,average_rub:t/v.length,games_played:v.length,last_result_rub:v[v.length-1]}:null}).filter(Boolean).sort((a,b)=>b.total_rub-a.total_rub)}
-async function load(){try{if(!tg?.initData)throw new Error('Telegram не передал данные запуска');state={...state,...await callApi('getMiniAppData'),filters:state.filters};const years=state.games.map(g=>String(g.year));if(!state.filters.year&&years.includes(String(new Date().getFullYear())))state.filters.year=String(new Date().getFullYear());document.getElementById('subtitle').textContent=state.viewer.isAdmin?'Вы вошли как администратор':'Режим просмотра';document.getElementById('adminTab').classList.toggle('hidden',!state.viewer.isAdmin);render('summary')}catch(e){error.textContent=e.message||'Не удалось загрузить данные'}}
-const linksData=()=>state.links;
-async function submitLink(data){
-  if(data.op!=='refresh')await callApi('profileLink',data);
-  await load();
-  render(state.viewer.isAdmin?'players':'profile');
+const tg=window.Telegram?.WebApp;
+tg?.ready();tg?.expand();
+let viewer,links,key,busy=false;
+const linksData=()=>links;
+async function api(action,payload={}){
+ if(!tg?.initData)throw Error('Открой приложение через меню @Fishresultsbot в Telegram.');
+ const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,initData:tg.initData,payload})});
+ if(!res.ok)throw Error('Сервер недоступен. Проверь соединение.');
+ const data=await res.json();
+ if(!data.ok)throw Error(data.error||'Не удалось выполнить запрос');
+ return data;
 }
-function personal(){
-  const mine=state.links?.mine;
-  if(mine?.status!=='approved')return '';
-  const rows=standingsFor(filteredGames()),i=rows.findIndex(x=>String(x.id)===mine.pid),p=rows[i];
-  return '<div class="card"><b>'+escapeHtml(playerById(mine.pid)?.name||'Игрок')+'</b>'+
-    (p?'<h2>'+rub(p.total_rub)+'</h2>Место №'+(i+1)+' · Игр '+p.games_played+' · Среднее '+rub(Math.round(p.average_rub)):' · Нет игр за период')+'</div>';
+function persist(){
+ if(!admin)return;
+ try{if(db.draft)localStorage.setItem(key,JSON.stringify(db.draft));else localStorage.removeItem(key)}
+ catch{toast('Черновик доступен до закрытия приложения')}
 }
-function render(tab){
-  const admin=state.viewer.isAdmin;
-  if(!admin&&['players','add'].includes(tab))tab='summary';
-  const count=state.links?.records.filter(r=>r.status==='pending').length||0;
-  document.getElementById('playersTab').classList.toggle('hidden',!admin);
-  document.getElementById('playersTab').textContent='Управление'+(count?' ('+count+')':'');
-  document.getElementById('profileTab').classList.toggle('hidden',admin||!state.links);
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  if(tab==='summary')renderSummary();
-  if(tab==='history')renderHistory();
-  if(tab==='profile'&&state.links)view.innerHTML=linkPanel()+personal();
-  if(tab==='players'&&admin){renderPlayers();if(state.links)view.insertAdjacentHTML('afterbegin',linkPanel(true))}
-  if(tab==='add'&&admin)renderAdd();
+function safeId(i){if(!/^[a-zA-Z0-9_-]+$/.test(i)||i in Object.prototype)throw Error('Проверь идентификаторы в таблице');return String(i)}
+function hydrate(data){
+ if(data.version!==2)throw Error('Обновляется сервер. Повтори через минуту.');
+ const p={},g=[],map=new Map;
+ for(const x of data.players)p[safeId(x.id)]=[String(x.name),String(x.telegram_nick||'')];
+ for(const x of data.games){
+   const item={id:safeId(x.id),d:x.game_date,r:{}};
+   if(!/^\d{4}-\d\d-\d\d$/.test(item.d)||map.has(item.id))throw Error('Проверь дату и номер игры в Games');
+   map.set(item.id,item);g.push(item);
+ }
+ for(const x of data.results){
+   const game=map.get(String(x.game_id)),id=safeId(x.player_id);
+   if(!game)continue;
+   if(!p[id])p[id]=['Игрок '+id,''];
+   game.r[id]=(game.r[id]||0)+Number(x.amount_rub);
+ }
+ viewer=data.viewer;admin=viewer.isAdmin===true;links=data.links;
+ me=links.mine?.status==='approved'?links.mine.pid:null;
+ key='fish.draft.2.'+viewer.id;
+ const draft=db.draft;
+ db={p,g};
+ if(admin){try{
+   const saved=draft||JSON.parse(localStorage.getItem(key));
+   if(saved&&(!saved.id||map.has(saved.id))&&Object.keys(saved.r).every(i=>p[i])&&/^[0-9-]*$/.test(saved.d)&&Object.values(saved.r).every(v=>v===''||Number.isFinite(+v)))db.draft=saved;
+ }catch{}}
+ if(!yr)yr=season(String(new Date().getFullYear())).length?String(new Date().getFullYear()):all().at(-1)?.d.slice(0,4)||String(new Date().getFullYear());
 }
+async function loadFish(){hydrate(await api('getMiniAppData'));draw()}
+async function work(fn){
+ if(busy)return;busy=true;
+ const blocker=document.createElement('dialog');blocker.textContent='Подождите…';blocker.oncancel=e=>e.preventDefault();document.body.append(blocker);blocker.showModal();
+ try{await fn()}catch(e){alert(e.message)}finally{blocker.remove();busy=false}
+}
+function start(){return work(async()=>{try{await loadFish()}catch(e){$('app').innerHTML='<div class="card">'+esc(e.message)+'</div>'+btn('Повторить','start()','full');}})}
+function submitLink(data){return work(async()=>{if(data.op!=='refresh')await api('profileLink',data);await loadFish()})}
+function manualBackup(){return work(async()=>{const r=await api('backup');modal('Копия создана','<br><a class="pos" target="_blank" href="'+esc(r.url)+'">Открыть на Google Диске ↗</a>')})}
+function savePerson(pick,id){
+ if(!admin)return;
+ const payload={id,name:$('nm').value.trim(),telegram_nick:$('nk').value.trim()};
+ return work(async()=>{const {player}=await api('saveMiniAppPlayer',payload);
+ db.p[safeId(player.id)]=[player.name,player.telegram_nick];$('pop').close();if(pick)addOne(player.id);else draw()})
+}
+function saveGame(){
+ if(!admin||!db.draft||busy)return;
+ const {id,d,r}=db.draft;
+ if(!d||!Object.keys(r).length||Object.values(r).some(v=>v===''||!Number.isSafeInteger(+v)))return toast('Укажи дату и целые суммы');
+ const duplicate=db.g.some(x=>x.d===d&&x.id!==id);
+ modal(id?'Проверить изменения':'Проверить игру','<h3>'+date(d)+' · '+Object.keys(r).length+' чел.</h3>'+(duplicate?'<p class="badge">На эту дату уже есть другая игра.</p>':'')+Object.entries(r).map(([i,v])=>'<div class="row line">'+name(i)+money(+v)+'</div>').join('')+'<h3>Баланс '+money(sum(Object.values(r).map(Number)))+'</h3>'+btn(id?'Сохранить изменения':'Записать игру','commitGame()','full primary'));
+}
+function commitGame(){return work(async()=>{
+ const draft=db.draft;if(!admin||!draft)return;
+ draft.request_id??=crypto.randomUUID();persist();
+ const {id,d,r,original,request_id}=draft;
+ const data=await api('saveMiniAppGame',{id,original,request_id,game_date:d,allowSameDate:db.g.some(x=>x.d===d&&x.id!==id),results:Object.entries(r).map(([player_id,v])=>({player_id,amount_rub:+v}))});
+ delete db.draft;persist();$('pop').close();yr=d.slice(0,4);q=0;
+ const item={id:data.game_id,d,r:Object.fromEntries(Object.entries(r).map(([i,v])=>[i,+v]))};
+ if(id)db.g[db.g.findIndex(g=>g.id===id)]=item;else db.g.push(item);
+ go('history');toast('Игра сохранена');
+})}
+function seasons(id){
+ const years=[...new Set(all().map(g=>g.d.slice(0,4)))].reverse();
+ modal('Сезоны · '+name(id),years.map(y=>{
+ const gs=season(y),rows=stats(gs),p=rows.find(x=>x.id===id);
+ return p?'<div class="card"><div class="row"><b>'+y+' · №'+(rows.indexOf(p)+1)+'</b>'+money(p.total)+'</div><small>'+p.count+' из '+gs.length+' игр · среднее '+fmt(p.avg)+' · в плюсе '+Math.round(p.win/p.count*100)+'%</small></div>':''
+ }).join(''))
+}
+function sharePost(){const url='https://t.me/share/url?url=&text='+encodeURIComponent($('out').value);if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank')}
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),fmt=n=>(n>0?'+':'')+Math.round(n).toLocaleString('ru-RU')+' ₽',date=d=>d.split('-').reverse().join('.'),sum=a=>a.reduce((s,n)=>s+n,0);
+let me=null;
+let db={p:{},g:[]},admin=false,page='home',yr='',q=0,sort='total',min=1,other='',shared=false,timer;
+
+
+
+const name=id=>esc(db.p[id][0]),nick=id=>db.p[id][1]||'',tag=id=>nick(id)?'@'+nick(id).replace(/^@/,''):db.p[id][0],all=()=>db.g.slice().sort((a,b)=>a.d.localeCompare(b.d)),season=y=>all().filter(g=>g.d.startsWith(y)),games=()=>season(yr).filter(g=>!q||Math.ceil(+g.d.slice(5,7)/3)===q),label=g=>'Игра №'+(season(g.d.slice(0,4)).indexOf(g)+1)+' от '+date(g.d);
+function stats(gs){
+const map=new Map;
+for(const g of gs)for(const [id,n] of Object.entries(g.r)){if(!map.has(id))map.set(id,[]);map.get(id).push(n)}
+return [...map].map(([id,a])=>{let total=sum(a),loss=0,worst=0,streak=0,run=0,best=0,low=0,balance=0,recovery=0;
+for(const n of a){loss=n<0?loss+1:0;worst=Math.max(worst,loss);run=n>0?run+1:0;best=Math.max(best,run);balance+=n;low=Math.min(low,balance);if(low<0)recovery=Math.max(recovery,balance-low);streak=n===0?0:n>0?Math.max(0,streak)+1:Math.min(0,streak)-1}
+return {id,a,total,count:a.length,avg:total/a.length,win:a.filter(n=>n>0).length,max:Math.max(...a),low:Math.min(...a),streak,worst,swing:Math.max(...a)-Math.min(...a),best,recovery}
+}).sort((a,b)=>b.total-a.total)}
+function graph(a){let s=0;const v=[0,...a.map(n=>s+=n)],lo=Math.min(...v),hi=Math.max(...v),y=n=>56-(n-lo)*50/(hi-lo||1),pts=v.map((n,i)=>[4+i*312/a.length,y(n)]).join(' '),c=s>=0?'#64eab9':'#ff9197';
+return `<svg class="chart" viewBox="0 0 320 66"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".32"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="M4 ${y(0)}H316" stroke="#658482" stroke-dasharray="3 4"/><polygon points="4,64 ${pts} 316,64" fill="url(#fade)"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="316" cy="${y(s)}" r="4" fill="${c}"/></svg>`}
+const money=n=>`<b class="${n<0?'neg':n>0?'pos':''}">${fmt(n)}</b>`,btn=(t,js,c='plain')=>`<button class="${c}" onclick="${js}">${t}</button>`,empty='<div class="card m">Нет игр за выбранный период</div>',tile=(k,v)=>`<div class="tile"><small>${k}</small><b>${v}</b></div>`;
+function modal(t,b){$('pop').innerHTML=`<div class="row"><h2>${t}</h2>${btn('✕',"$('pop').close()",'pill')}</div>`+b;if(!$('pop').open)$('pop').showModal()}
+function toast(t){$('note').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('note').textContent='',2400)}
+
+function filters(){return `<div class="flex"><select aria-label="Год" onchange="yr=this.value;lifetime=false;draw()">${[...new Set(all().map(g=>g.d.slice(0,4)))].reverse().map(y=>`<option ${yr==y?'selected':''}>${y}</option>`).join('')}</select><div class="seg">${['Год','I кв.','II кв.','III кв.','IV кв.'].map((t,i)=>btn(t,'q='+i+';lifetime=false;draw()',q===i?'on':'')).join('')}</div></div>`}
+const paths={home:'M4 20V12H8V20ZM10 20V4H14V20ZM16 20V8H20V20Z',history:'M4 10A9 9 0 1 1 5 17M4 4V10H10M12 7V12L16 14',awards:'M7 3H17V10A5 5 0 0 1 7 10ZM7 5H3Q3 12 7 12M17 5H21Q21 12 17 12M12 15V20M7 21H17',profile:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21Q4 14 12 14T20 21',manage:'M3 7H21M3 17H21M8 4V10M16 14V20'};
+function go(p){lifetime=false;$('pop').close();page=p;draw();scrollTo(0,0)}
+function draw(){
+const waiting=links.records.filter(r=>r.status==='pending').length;
+$('role').textContent=admin?'Админ ↻':me?'Игрок ↻':'Гость ↻';
+$('nav').innerHTML=Object.entries({home:'Итоги',history:'История',...(admin?{add:'+'}:{}),awards:'Награды',...(admin?{manage:'Управление'+(waiting?' '+waiting:'')}:{profile:me?'Профиль':'Это я'})}).map(([k,t])=>btn(k==='add'?'+':`<svg width="22" height="22" viewBox="0 0 24 24"><path d="${paths[k]}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.8"/></svg>`+t,"go('"+k+"')",k==='add'?'add':page===k?'pos':'')).join('');
+$('app').innerHTML=(['manage','add'].includes(page)?'':filters())+({home,history:historyView,awards,profile:()=>linkPanel()+(me?profile(me):""),manage,add:editor}[page])()}
+function hero(p,rows){return p?`<div class="hero" onclick="details('${p.id}')"><div class="row"><span>Мой результат · ${name(p.id)}</span><span class="badge">#${rows.indexOf(p)+1} из ${rows.length} ↗</span></div>${rows.indexOf(p)>0?`<small>До места выше · ${fmt(rows[rows.indexOf(p)-1].total-p.total)}</small>`:""}<div class="big">${money(p.total)}</div>${graph(p.a)}<div class="row"><div><small>Сыграно</small>${p.count} из ${games().length}</div><div><small>Среднее</small>${fmt(p.avg)}</div><div><small>В плюсе</small>${Math.round(p.win/p.count*100)}%</div></div></div>`:''}
+function board(){return stats(games()).filter(p=>p.count>=min).sort((a,b)=>b[sort]-a[sort])}
+function home(){const gs=games(),rows=stats(gs),prev=stats(gs.slice(0,-1)).filter(p=>p.count>=min).sort((a,b)=>b[sort]-a[sort]);
+return (!me?btn(links.mine?.status==="pending"?"Заявка на рассмотрении":"Выбрать свой профиль →",admin?"go('manage')":"go('profile')","full"):"")+hero(rows.find(p=>p.id===me),rows)+`<div class="row"><h2>Рейтинг</h2>${btn('Сравнить ↗','compare()')}</div><div class="row"><select onchange="sort=this.value;draw()">${Object.entries({total:'По итогу',avg:'По среднему',count:'По числу игр'}).map(([v,t])=>`<option value="${v}" ${v===sort?'selected':''}>${t}</option>`).join('')}</select><select onchange="min=+this.value;draw()">${[1,5,10,20].map(n=>`<option value="${n}" ${n===min?'selected':''}>${n===1?'Все игроки':n+'+ игр'}</option>`).join('')}</select></div><br><div class="list">`+(board().map((p,i)=>{const j=prev.findIndex(x=>x.id===p.id),d=j-i,h=[42,190,20,150,260,210][i%6];return `<button class="line row" onclick="details('${p.id}')"><span class="rank ${i<3?'badge':''}">${i+1}</span><span class="ava" style="background:hsl(${h} 35% 22%);color:hsl(${h} 80% 78%)">${name(p.id)[0]}</span><span class="grow">${name(p.id)}${p.id===me?' <i class="pos">· я</i>':''}<small>${p.count} игр · ср. ${fmt(p.avg)}</small></span><span class="right">${money(p.total)}<small class="${j<0?'':d>0?'pos':d<0?'neg':''}">${j<0?'дебют':d? (d>0?'↑ ':'↓ ')+Math.abs(d):'—'}</small></span></button>`}).join('')||'<p class="m">Нет игроков для этих фильтров</p>')+'</div>'+(admin?btn('Сгенерировать таблицу','exportTable()','full'):'')}
+function profile(id){const gs=games(),rows=stats(gs),p=rows.find(x=>x.id===id);if(!p)return empty;
+return `<h2>${name(id)} · №${rows.indexOf(p)+1}</h2><div class="big">${money(p.total)}</div>${graph(p.a)}<div class="grid">${tile('Игр',p.count+' из '+gs.length)+tile('Среднее',money(p.avg))+tile('Лучшая игра',money(p.max))+tile('Худшая игра',money(p.low))+tile('В плюсе',p.win+' из '+p.count)+tile('Серия сейчас',p.streak?Math.abs(p.streak)+(p.streak>0?' в плюс':' в минус'):'При своих')}</div>${btn('Сравнить с другим игроком',"compare('"+id+"')")}${btn("Сравнить сезоны",`seasons(\'${id}\')`,"full")}<h3>Последние игры</h3>`+gs.filter(g=>id in g.r).slice(-5).reverse().map(g=>btn(label(g)+money(g.r[id]),"game('"+g.id+"')",'row line')).join('')}
+function details(id){modal('Статистика',profile(id))}
+function compare(a=me,b=other){const gs=games(),ids=stats(gs).map(p=>p.id);if(ids.length<2)return modal('Сравнение',empty);if(!ids.includes(a))a=ids[0];if(!ids.includes(b)||a===b)b=ids.find(i=>i!==a);
+const list=stats(shared?gs.filter(g=>a in g.r&&b in g.r):gs),sel=(id,k)=>`<select class="grow" onchange="compare(${k?'this.value,\''+b+'\'':'\''+a+'\',this.value'})">${ids.map(i=>`<option value="${i}" ${i===id?'selected':''}>${name(i)}</option>`).join('')}</select>`;
+modal('Сравнение',`<br><div class="row">${sel(a,true)} vs ${sel(b,false)}</div>${btn(shared?'✓ Только общие игры':'Только общие игры',`shared=!shared;compare('${a}','${b}')`,shared?'full on':'full')}`+(list.length?Object.entries({total:'Итог',avg:'Среднее',count:'Игр',win:'В плюсе',max:'Максимум',low:'Минимум'}).map(([k,t])=>{const val=i=>{let v=list.find(p=>p.id===i)[k];return ['count','win'].includes(k)?v:money(v)};return `<div class="row line">${val(a)}<small>${t}</small>${val(b)}</div>`}).join(''):'Нет совместных игр'))}
+let lifetime=false;function awards(){const rows=stats(lifetime?all():games());return btn(lifetime?'За выбранный период':'Рекорды за всю историю','lifetime=!lifetime;draw()','full')+'<h2>'+(lifetime?'Рекорды клуба':'Награды')+'</h2><div class="grid">'+[['🩸','В тильте','worst'],['🎢','Размах результатов','swing'],['👑','Король стола','total'],['🐳','Спонсор','total',-1],['🔥','На апстрике','best'],['🚀','Развалил стол','max'],['💣','Всё по плану','low',-1],['🪑','Завсегдатай','count'],['🎯','Снайпер · 10+ игр','avg'],['🐦','Феникс · от минимума','recovery']].map(([icon,t,k,dir=1])=>{const r=rows.filter(p=>k!=='avg'||p.count>=10).sort((a,b)=>dir*(b[k]-a[k])),p=r[0];if(!p||(["best","worst","recovery"].includes(k)&&!p[k]))return '';return btn(`<span style="font-size:27px">${icon}</span><small>${t}</small><b>${r.filter(x=>x[k]===p[k]).map(x=>name(x.id)).join(', ')}</b>${['count','best','worst'].includes(k)?p[k]+' игр':money(p[k])}`,(lifetime?"seasons('":"details('")+p.id+"')",'tile')}).join('')+'</div>'+(rows.length?'':empty)}
+const scores=g=>Object.entries(g.r).sort((a,b)=>b[1]-a[1]),find=id=>db.g.find(g=>g.id===id);
+function historyView(){return '<h2>История игр</h2>'+(games().reverse().map(g=>{const a=scores(g);return `<div class="card"><b>${label(g)}</b><small>${a.length} игроков</small><div class="row line"><span>♛ ${a.length?name(a[0][0]):'Нет результатов'}</span>${a.length?money(a[0][1]):''}</div><div class="row">${admin?btn('Пост',`post('${g.id}')`,'full'):''}${btn('Открыть',`game('${g.id}')`,'full primary')}</div></div>`}).join('')||empty)}
+function game(id){let g=find(id);modal(label(g),scores(g).map(([i,n])=>btn(name(i)+money(n),`details('${i}')`,'line row')).join('')+(admin?btn('Исправить результаты',`edit('${id}')`,'full primary')+btn('Пост',`post('${id}')`,'full'):''))}
+function output(t,text){if(!admin)return;modal(t,'<textarea id="out"></textarea>'+btn('Скопировать текст','copyText()','full primary')+(t.includes('Telegram')?btn('Открыть Telegram','sharePost()','full'):''));$('out').value=text}
+async function copyText(){let el=$('out');try{await navigator.clipboard.writeText(el.value)}catch{el.select();if(!document.execCommand('copy'))return toast('Текст выделен — нажми ⌘C')}toast('Скопировано')}
+function exportTable(){output('Таблица', [yr+(q?' · '+q+' квартал':''),'Итог | Среднее за игру | Игр сыграно | Имя игрока',...board().map(p=>[fmt(p.total),fmt(p.avg),p.count,db.p[p.id][0]].join(' | '))].join('\n'))}
+function post(id){if(!admin)return;let g=find(id),s=season(g.d.slice(0,4)),gs=s.slice(0,s.indexOf(g)+1),r=stats(gs),prev=stats(gs.slice(0,-1)),a=scores(g),facts=[],line=([i,n])=>tag(i)+' '+fmt(n);
+for(let [i,n] of a){let p=r.find(x=>x.id===i),b=prev.find(x=>x.id===i);if(!b)continue;let d=prev.indexOf(b)-r.indexOf(p);const missed=gs.length-2-gs.slice(0,-1).map(x=>i in x.r).lastIndexOf(true);
+if(missed>=4)facts.push(tag(i)+' возвращается после пропуска '+missed+' игр!)');
+if(b.streak<=-3&&n>0)facts.push(tag(i)+' наконец в плюс после серии из '+(-b.streak)+' минусов!');
+if(r[0].id===i&&prev[0]?.id!==i)facts.unshift(tag(i)+' забирает первое место!)');
+if(b.total<0&&p.total>0)facts.push(tag(i)+' снова в зелёной зоне! '+fmt(p.total));
+else if(n>0&&p.total>=10000&&Math.floor(p.total/10000)>Math.floor(b.total/10000))facts.push(tag(i)+' уже за отметкой '+Math.floor(p.total/10000)*10+'к! На счету '+fmt(p.total));
+else if(p.streak>=3)facts.push(tag(i)+' в плюсе '+p.streak+' игр подряд!)');
+else if(d>=2)facts.push(tag(i)+' поднимается с '+(prev.indexOf(b)+1)+' на '+(r.indexOf(p)+1)+' место!');
+else if(n>b.max&&n>0)facts.push(tag(i)+' обновляет личный рекорд сезона!)')}
+let plus=a.filter(x=>x[1]>0),minus=a.filter(x=>x[1]<0).reverse();
+output('Пост в Telegram',['Итоги игры №'+gs.length+' от '+date(g.d)+')',plus.length&&line(plus[0])+' — вот кто сегодня развалил стол!)',plus.length>1&&'Тоже в плюсе — '+plus.slice(1).map(line).join(', '),minus.length&&'Главные спонсоры вечера)\n'+minus.map(line).join(', '),facts.length&&'По общей таблице\n'+facts.slice(0,4).join('\n'),'Всем спасибо за игру, увидимся в среду!)'].filter(Boolean).join('\n\n'))}
+function manage(){if(!admin)return '';return '<h2>Управление</h2>'+linkPanel(true)+btn('Резервная копия данных','manualBackup()','full')+(me?btn('Мой профиль', "details(me)",'full'):'')+btn('＋ Новый игрок','newPerson(false)','full primary')+'<h3>Игроки · '+Object.keys(db.p).length+'</h3>'+Object.keys(db.p).map(id=>btn(name(id)+'<small>'+esc(nick(id)||'Без ника')+'</small>',"newPerson(false,'"+id+"')",'line row')).join('')}
+function newPerson(pick,id=''){if(!admin)return;modal(id?'Изменить игрока':'Новый игрок',`<label>Имя<input id="nm" maxlength="40"></label><label>Telegram-ник · необязательно<input id="nk" placeholder="@username"></label><p class="neg" id="err"></p>${btn('Сохранить',`savePerson(${pick},'${id}')`,'full primary')}`);$('nm').value=id?db.p[id][0]:'';$('nk').value=id?nick(id):''}
+
+function edit(id){if(db.draft&&!confirm('Заменить текущий черновик?'))return;db.draft={...structuredClone(find(id)),original:structuredClone(find(id))};persist();go('add')}
+function editor(){if(!admin)return '';if(!db.draft){let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());db.draft={d:d.toISOString().slice(0,10),r:{}}}
+const {id,d,r}=db.draft;
+return '<h2>'+(id?'Правка игры':'Новая игра')+'</h2><small>Черновик на этом устройстве</small><input type="date" value="'+d+'" onchange="db.draft.d=this.value;persist()">'+btn('＋ Выбрать или добавить игрока','picker()','full primary')+btn('Взять состав предыдущей игры','reuse()','full')+Object.entries(r).map(([i,v])=>`<div class="row line"><b class="grow">${name(i)}</b>${btn('±',`flip('${i}')`,'pill')}<input class="entry" id="a${i}" type="number" placeholder="₽" value="${esc(v)}" oninput="db.draft.r['${i}']=this.value;persist();balance()">${btn('✕',`delete db.draft.r['${i}'];persist();draw()`,'pill')}</div>`).join('')+'<div class="row card">Баланс · '+Object.keys(r).length+' чел.<span id="bal">'+money(sum(Object.values(r).map(Number)))+'</span></div>'+btn('Проверить и сохранить','saveGame()','full primary')+btn('Сбросить черновик',"if(confirm('Очистить черновик?')){delete db.draft;persist();draw()}",'full')}
+function balance(){$('bal').innerHTML=money(sum(Object.values(db.draft.r).map(Number)))}
+function flip(i){let el=$('a'+i);if(el.value){el.value=-Number(el.value);el.oninput()}el.focus()}
+function reuse(){let g=all().filter(g=>g.d<db.draft.d&&g.id!==db.draft.id).at(-1);if(!g)return toast('Нет предыдущей игры');for(let i in g.r)db.draft.r[i]??='';persist();draw()}
+function picker(){modal('Выбрать игрока','<input id="search" placeholder="Имя или ник" oninput="filterPlayers()">'+btn('＋ Новый игрок','newPerson(true)','full primary')+'<div id="options"></div>');filterPlayers();$('search').focus()}
+function filterPlayers(){$('options').innerHTML=Object.keys(db.p).filter(i=>!(i in db.draft.r)&&db.p[i].join(' ').toLowerCase().includes($('search').value.toLowerCase())).map(i=>btn(name(i)+'<small>'+esc(nick(i))+'</small>',"addOne('"+i+"')",'row line')).join('')||'Нет совпадений'}
+function addOne(i){db.draft.r[i]='';persist();$('pop').close();draw();$('a'+i).focus()}
+
+
+const escapeHtml=esc,playerById=id=>({name:db.p[id]?.[0]});
 function linkPanel(managing=false){
   const {mine,records,suggested,available}=linksData();
   const person=id=>escapeHtml(playerById(id)?.name||'Игрок');
@@ -91,20 +195,5 @@ document.addEventListener('click',async e=>{
   try{await submitLink({op,id,pid})}catch(err){alert(err.message)}
   finally{linkBusy=false;b.disabled=false}
 });
-function radio(name,value,label,checked){return `<label><input type="radio" name="${name}" value="${value}" ${checked?'checked':''}><span>${label}</span></label>`}
-function tableText(rows){const headers=['Итог','Среднее за игру','Игр сыграно','Имя игрока'];const data=rows.map(p=>[shortRub(p.total_rub),shortRub(Math.round(p.average_rub||0)),String(p.games_played),p.name||'']);const widths=headers.map((h,i)=>Math.max(h.length,...data.map(r=>r[i].length)));const line=r=>r.map((v,i)=>String(v).padEnd(widths[i])).join(' | ');return [line(headers),widths.map(w=>'-'.repeat(w)).join('-+-'),...data.map(line)].join('\n')}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function openTableModal(rows){const root=document.getElementById('modalRoot'),text=tableText(rows);root.innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><span>Таблица игроков</span><button class="modal-close">×</button></div><pre id="tableOutput" class="table-output">${escapeHtml(text)}</pre><button id="copyTable">Скопировать текст</button></div></div>`;const close=()=>root.innerHTML='';root.querySelector('.modal-close').onclick=close;root.querySelector('.modal-backdrop').onclick=e=>{if(e.target===e.currentTarget)close()};root.querySelector('#copyTable').onclick=async()=>{await navigator.clipboard.writeText(text);root.querySelector('#copyTable').textContent='Скопировано'}}
-function downloadTableImage(rows,root){const cols=['Итог','Среднее за игру','Игр сыграно','Имя игрока','Результат последней игры'];const data=rows.map(p=>[shortRub(p.total_rub),shortRub(Math.round(p.average_rub||0)),p.games_played,p.name||'',p.last_result_rub==null?'':shortRub(p.last_result_rub)]);const widths=[150,190,120,240,210],rowH=42,w=widths.reduce((a,b)=>a+b,0),h=(data.length+1)*rowH+30;const canvas=document.createElement('canvas'),scale=2;canvas.width=(w+30)*scale;canvas.height=h*scale;const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#09101b';ctx.fillRect(0,0,w+30,h);ctx.font='bold 16px Arial';ctx.fillStyle='#62e89a';let x=15;cols.forEach((c,i)=>{ctx.fillText(c,x,28);x+=widths[i]});ctx.font='16px Arial';data.forEach((r,ri)=>{let xx=15,yy=65+ri*rowH;ctx.strokeStyle='#263247';ctx.beginPath();ctx.moveTo(15,yy-24);ctx.lineTo(w+15,yy-24);ctx.stroke();ctx.fillStyle='#edf4f9';r.forEach((v,i)=>{ctx.fillText(String(v),xx,yy);xx+=widths[i]})});canvas.toBlob(blob=>{const url=URL.createObjectURL(blob);const image=root.querySelector('#tableImage');image.src=url;image.classList.remove('hidden');image.scrollIntoView({block:'nearest'});const a=document.createElement('a');a.href=url;a.download='fish-results-table.png';a.click()},'image/png')}
-function renderSummary(){const years=[...new Set(state.games.map(g=>String(g.year)))].sort().reverse(),games=filteredGames(),rows=standingsFor(games);view.innerHTML=personal()+`<div class="card summary"><div><div class="muted">Игр сыграно</div><strong>${games.length}</strong></div><div style="font-size:42px;color:var(--green)">♠</div></div><div class="card"><div class="filter-title">Год</div><div class="radio-group">${radio('year','', 'Все',!state.filters.year)}${years.map(y=>radio('year',y,y+' год',state.filters.year===y)).join('')}</div><div class="filter-title">Квартал</div><div class="radio-group">${radio('quarter','', 'Все',!state.filters.quarter)}${['Q1','Q2','Q3','Q4'].map((q,i)=>radio('quarter',q,(i+1)+' квартал',state.filters.quarter===q)).join('')}</div></div>${state.viewer.isAdmin?'<button id="tableBtn">▦ Сгенерировать таблицу</button>':''}<h2>Таблица игроков</h2><div class="card">${rows.map(p=>`<div class="row"><span>${escapeHtml(p.name||'Игрок')}<br><small class="muted">${p.games_played} игр · среднее ${shortRub(Math.round(p.average_rub||0))} · последняя ${shortRub(p.last_result_rub)}</small></span><b class="${p.total_rub<0?'minus':'plus'}">${shortRub(p.total_rub)}</b></div>`).join('')||'<span class="muted">Нет игр за выбранный период</span>'}</div>`;if(state.viewer.isAdmin)document.getElementById('tableBtn').onclick=()=>openTableModal(rows);document.querySelectorAll('input[name="year"]').forEach(x=>x.onchange=()=>{state.filters.year=x.value;renderSummary()});document.querySelectorAll('input[name="quarter"]').forEach(x=>x.onchange=()=>{state.filters.quarter=x.value;renderSummary()})}
-function makeGamePost(g){const rs=state.results.filter(r=>String(r.game_id)===String(g.id)).map(r=>({...r,player:playerById(r.player_id),amount:Number(r.amount_rub)})).sort((a,b)=>b.amount-a.amount);const plus=rs.filter(r=>r.amount>0),minus=rs.filter(r=>r.amount<0);const line=r=>`${mention(r.player)} ${shortRub(r.amount)}`;return [`Итоги ${gameLabel(g)}`,``,`Плюсы:`,plus.length?plus.map(line).join(' и '):'нет',``,`Минусы:`,minus.length?minus.map(line).join(' и '):'нет',``,`Остальные +- при своих)`,``,`Всем спасибо за игру и увидимся на следующей неделе!)`].join('\n')}
-function openPostModal(g){const root=document.getElementById('modalRoot'),text=makeGamePost(g);root.innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><span>Пост для Telegram</span><button class="modal-close">×</button></div><textarea id="postOutput" class="post-output">${escapeHtml(text)}</textarea><button id="copyPost">Скопировать текст</button><button id="sharePost" class="secondary">Открыть Telegram</button></div></div>`;const close=()=>root.innerHTML='';root.querySelector('.modal-close').onclick=close;root.querySelector('.modal-backdrop').onclick=e=>{if(e.target===e.currentTarget)close()};root.querySelector('#copyPost').onclick=async()=>{await navigator.clipboard.writeText(text);root.querySelector('#copyPost').textContent='Скопировано'};root.querySelector('#sharePost').onclick=()=>{if(tg?.openTelegramLink)tg.openTelegramLink('https://t.me/share/url?url=&text='+encodeURIComponent(text));else window.open('https://t.me/share/url?url=&text='+encodeURIComponent(text),'_blank')}}
-function renderHistory(){const games=state.games.slice().sort((a,b)=>String(b.game_date).localeCompare(String(a.game_date)));view.innerHTML=`<h2>История игр</h2><div class="card">${games.map(g=>`<div class="row"><span>${gameLabel(g)}<br><small class="muted">${g.year} · ${g.season}</small></span><span style="display:flex;gap:6px">${state.viewer.isAdmin?`<button class="small" data-post="${g.id}">Пост</button>`:''}<button class="small" data-game="${g.id}">Открыть</button></span></div><div id="details-${g.id}" class="details hidden"></div>`).join('')}</div>`;document.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>openPostModal(state.games.find(g=>String(g.id)===String(b.dataset.post))));document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{const box=document.getElementById('details-'+b.dataset.game);const rows=state.results.filter(r=>String(r.game_id)===String(b.dataset.game)).map(r=>{const p=playerById(r.player_id);return `<div class="row"><span>${escapeHtml(p?.name||'Игрок')}<br><small class="muted">${p?.telegram_nick?mention(p):''}</small></span><b class="${Number(r.amount_rub)<0?'minus':'plus'}">${shortRub(Number(r.amount_rub))}</b></div>`}).join('');box.innerHTML=rows||'<span class="muted">Результаты не найдены</span>';box.classList.toggle('hidden')})}
-function renderPlayers(){view.innerHTML=`<h2>Игроки</h2><div class="card">${state.players.map(p=>`<div class="row"><span>${escapeHtml(p.name)}</span><b class="muted">${p.telegram_nick||'ник не указан'}</b></div>`).join('')}</div>`}
-function renderAdd(){let entered=[],selectedId='';view.innerHTML=`<h2>Новая игра</h2><div class="card"><label>Дата</label><input id="gameDate" type="date" value="${new Date().toISOString().slice(0,10)}"><label>Игрок</label><div class="picker" id="playerPicker"><span id="selectedPlayer" class="muted">Нажмите, чтобы выбрать игрока</span><button type="button">Выбрать</button></div><label>Результат, ₽</label><input id="amount" type="number" placeholder="Например, 5120"><button id="addResult">Добавить результат</button><div id="entered"></div><button id="saveGame" class="secondary">Сохранить игру</button></div>`;document.getElementById('playerPicker').onclick=()=>openPicker(id=>{selectedId=id;const p=playerById(id);document.getElementById('selectedPlayer').textContent=p?.name||'';document.getElementById('selectedPlayer').classList.remove('muted')});const refresh=()=>document.getElementById('entered').innerHTML=entered.map((r,i)=>{const p=playerById(r.player_id);return `<div class="row"><span>${escapeHtml(p?.name||'Игрок')}<br><small class="muted">${p?.telegram_nick||''}</small></span><span><b class="${r.amount_rub<0?'minus':'plus'}">${rub(r.amount_rub)}</b><button class="small" data-remove="${i}">Удалить</button></span></div>`}).join('');document.getElementById('addResult').onclick=()=>{const a=Number(document.getElementById('amount').value);if(!selectedId||!a)return;entered.push({player_id:selectedId,amount_rub:a});selectedId='';document.getElementById('selectedPlayer').textContent='Нажмите, чтобы выбрать игрока';document.getElementById('selectedPlayer').classList.add('muted');document.getElementById('amount').value='';refresh()};document.getElementById('entered').onclick=e=>{const b=e.target.closest('[data-remove]');if(b){entered.splice(Number(b.dataset.remove),1);refresh()}};document.getElementById('saveGame').onclick=async()=>{try{const d=document.getElementById('gameDate').value;await callApi('saveMiniAppGame',{game_date:d,year:Number(d.slice(0,4)),season:'Q'+(Math.floor((Number(d.slice(5,7))-1)/3)+1),results:entered});await load()}catch(e){error.textContent=e.message||'Ошибка сохранения'}}}
-function openNewPlayerModal(onPick){const root=document.getElementById('modalRoot');root.innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><span>Новый игрок</span><button class="modal-close">×</button></div><label>Имя</label><input id="newPlayerName" placeholder="Например, Андрей"><label>Telegram-ник</label><input id="newPlayerNick" placeholder="Например, username"><button id="savePlayer">Добавить игрока</button></div></div>`;const close=()=>root.innerHTML='';root.querySelector('.modal-close').onclick=close;root.querySelector('.modal-backdrop').onclick=e=>{if(e.target===e.currentTarget)close()};root.querySelector('#savePlayer').onclick=async()=>{try{const name=root.querySelector('#newPlayerName').value.trim(),nick=root.querySelector('#newPlayerNick').value.trim();const result=await callApi('saveMiniAppPlayer',{name,telegram_nick:nick});state.players.push(result.player);onPick(result.player.id);close()}catch(e){error.textContent=e.message||'Ошибка добавления игрока'}};root.querySelector('#newPlayerName').focus()}
-openPicker=function(onPick){const root=document.getElementById('modalRoot');root.innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><span>Выберите игрока</span><button class="modal-close">×</button></div><input id="pickerSearch" type="search" placeholder="Поиск по имени или нику"><button id="newPlayerBtn" class="secondary">＋ Добавить нового игрока</button><div class="player-list" id="playerList"></div></div></div>`;const close=()=>root.innerHTML='';root.querySelector('.modal-close').onclick=close;root.querySelector('.modal-backdrop').onclick=e=>{if(e.target===e.currentTarget)close()};root.querySelector('#newPlayerBtn').onclick=()=>openNewPlayerModal(onPick);const draw=()=>{const s=root.querySelector('#pickerSearch').value.toLowerCase();root.querySelector('#playerList').innerHTML=state.players.filter(p=>(p.name+' '+(p.telegram_nick||'')).toLowerCase().includes(s)).map(p=>`<button class="player-option" data-id="${p.id}"><span>${escapeHtml(p.name)}</span><small>${escapeHtml(p.telegram_nick||'')}</small></button>`).join('')||'<div class="muted">Игрок не найден</div>';root.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{onPick(b.dataset.id);close()})};root.querySelector('#pickerSearch').oninput=draw;draw();root.querySelector('#pickerSearch').focus()};
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>render(b.dataset.tab));load();
-</script>
-</body>
-</html>
+start()
+</script></html>
