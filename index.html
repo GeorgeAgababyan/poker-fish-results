@@ -135,7 +135,7 @@ function hero(p,rows){return p?`<div class="hero" onclick="details('${p.id}')"><
 function board(){return stats(games()).filter(p=>p.count>=min).sort((a,b)=>b[sort]-a[sort])}
 function rankMovement(previous,id,index){
  const prior=previous.findIndex(p=>p.id===id),delta=prior-index;
- if(prior<0)return {text:'дебют',tone:''};
+ if(prior<0)return {text:'дебют',tone:'',hasPrior:false};
  if(!delta)return {text:'—',tone:''};
  return {text:(delta>0?'↑ ':'↓ ')+Math.abs(delta),tone:delta>0?'pos':'neg'};
 }
@@ -165,8 +165,8 @@ function drawResultsPng(canvas,gs,rows,last){
  ]);
  const previous=stats(gs.slice(0,-1));
  const movements=rows.map((p,i)=>{
-   const {text,tone}=rankMovement(previous,p.id,i);
-   return {text:text.replace(' ',''),color:tone==='pos'?green:tone==='neg'?red:muted};
+   const {text,tone,hasPrior}=rankMovement(previous,p.id,i);
+   return {text:hasPrior===false?'':text.replace(' ',''),color:tone==='pos'?green:tone==='neg'?red:muted};
  });
  ctx.font=font(20);
  const rankWidth=Math.ceil(Math.max(...cells.map(row=>ctx.measureText(row[0]).width)));
@@ -234,7 +234,7 @@ function drawResultsPng(canvas,gs,rows,last){
    fill(left,y+h-1,tableWidth,1,'#202e38');
    const rankRight=left+18+rankWidth;
    write(row[0],rankRight,mid,i===0?green:muted,20,700,'right');
-   write(movements[i].text,rankRight+10,mid,movements[i].color,15);
+   if(movements[i].text)write(movements[i].text,rankRight+10,mid,movements[i].color,15);
    names[i].forEach((line,j)=>write(line,positions[1],mid+(j-(names[i].length-1)/2)*28));
    for(const column of [2,3,4,5]){
      const value=row[column];
