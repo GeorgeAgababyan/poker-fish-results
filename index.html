@@ -133,8 +133,14 @@ $('nav').innerHTML=Object.entries({home:'Итоги',history:'История',..
 $('app').innerHTML=(['manage','add'].includes(page)?'':filters())+({home,history:historyView,awards,profile:()=>linkPanel()+(me?profile(me):""),manage,add:editor}[page])()}
 function hero(p,rows){return p?`<div class="hero" onclick="details('${p.id}')"><div class="row"><span>Мой результат · ${name(p.id)}</span><span class="badge">#${rows.indexOf(p)+1} из ${rows.length} ↗</span></div>${rows.indexOf(p)>0?`<small>До места выше · ${fmt(rows[rows.indexOf(p)-1].total-p.total)}</small>`:""}<div class="big">${money(p.total)}</div>${graph(p.a)}<div class="row"><div><small>Сыграно</small>${p.count} из ${games().length}</div><div><small>Среднее</small>${fmt(p.avg)}</div><div><small>В плюсе</small>${Math.round(p.win/p.count*100)}%</div></div></div>`:''}
 function board(){return stats(games()).filter(p=>p.count>=min).sort((a,b)=>b[sort]-a[sort])}
+function rankMovement(previous,id,index){
+ const prior=previous.findIndex(p=>p.id===id),delta=prior-index;
+ if(prior<0)return {text:'дебют',tone:''};
+ if(!delta)return {text:'—',tone:''};
+ return {text:(delta>0?'↑ ':'↓ ')+Math.abs(delta),tone:delta>0?'pos':'neg'};
+}
 function home(){const gs=games(),rows=stats(gs),prev=stats(gs.slice(0,-1)).filter(p=>p.count>=min).sort((a,b)=>b[sort]-a[sort]);
-return (!me?btn(links.mine?.status==="pending"?"Заявка на рассмотрении":"Выбрать свой профиль →",admin?"go('manage')":"go('profile')","full"):"")+hero(rows.find(p=>p.id===me),rows)+`<div class="row"><h2>Рейтинг</h2>${btn('Сравнить ↗','compare()')}</div><div class="row"><select onchange="sort=this.value;draw()">${Object.entries({total:'По итогу',avg:'По среднему',count:'По числу игр'}).map(([v,t])=>`<option value="${v}" ${v===sort?'selected':''}>${t}</option>`).join('')}</select><select onchange="min=+this.value;draw()">${[1,5,10,20].map(n=>`<option value="${n}" ${n===min?'selected':''}>${n===1?'Все игроки':n+'+ игр'}</option>`).join('')}</select></div><br><div class="list">`+(board().map((p,i)=>{const j=prev.findIndex(x=>x.id===p.id),d=j-i,h=[42,190,20,150,260,210][i%6];return `<button class="line row" onclick="details('${p.id}')"><span class="rank ${i<3?'badge':''}">${i+1}</span><span class="ava" style="background:hsl(${h} 35% 22%);color:hsl(${h} 80% 78%)">${name(p.id)[0]}</span><span class="grow">${name(p.id)}${p.id===me?' <i class="pos">· я</i>':''}<small>${p.count} игр · ср. ${fmt(p.avg)}</small></span><span class="right">${money(p.total)}<small class="${j<0?'':d>0?'pos':d<0?'neg':''}">${j<0?'дебют':d? (d>0?'↑ ':'↓ ')+Math.abs(d):'—'}</small></span></button>`}).join('')||'<p class="m">Нет игроков для этих фильтров</p>')+'</div>'+(admin?btn('Сгенерировать таблицу','exportTable()','full'):'')}
+return (!me?btn(links.mine?.status==="pending"?"Заявка на рассмотрении":"Выбрать свой профиль →",admin?"go('manage')":"go('profile')","full"):"")+hero(rows.find(p=>p.id===me),rows)+`<div class="row"><h2>Рейтинг</h2>${btn('Сравнить ↗','compare()')}</div><div class="row"><select onchange="sort=this.value;draw()">${Object.entries({total:'По итогу',avg:'По среднему',count:'По числу игр'}).map(([v,t])=>`<option value="${v}" ${v===sort?'selected':''}>${t}</option>`).join('')}</select><select onchange="min=+this.value;draw()">${[1,5,10,20].map(n=>`<option value="${n}" ${n===min?'selected':''}>${n===1?'Все игроки':n+'+ игр'}</option>`).join('')}</select></div><br><div class="list">`+(board().map((p,i)=>{const movement=rankMovement(prev,p.id,i),h=[42,190,20,150,260,210][i%6];return `<button class="line row" onclick="details('${p.id}')"><span class="rank ${i<3?'badge':''}">${i+1}</span><span class="ava" style="background:hsl(${h} 35% 22%);color:hsl(${h} 80% 78%)">${name(p.id)[0]}</span><span class="grow">${name(p.id)}${p.id===me?' <i class="pos">· я</i>':''}<small>${p.count} игр · ср. ${fmt(p.avg)}</small></span><span class="right">${money(p.total)}<small class="${movement.tone}">${movement.text}</small></span></button>`}).join('')||'<p class="m">Нет игроков для этих фильтров</p>')+'</div>'+(admin?btn('Сгенерировать таблицу','exportTable()','full'):'')}
 function profile(id){const gs=games(),rows=stats(gs),p=rows.find(x=>x.id===id);if(!p)return empty;
 return `<h2>${name(id)} · №${rows.indexOf(p)+1}</h2><div class="big">${money(p.total)}</div>${graph(p.a)}<div class="grid">${tile('Игр',p.count+' из '+gs.length)+tile('Среднее',money(p.avg))+tile('Лучшая игра',money(p.max))+tile('Худшая игра',money(p.low))+tile('В плюсе',p.win+' из '+p.count)+tile('Серия сейчас',p.streak?Math.abs(p.streak)+(p.streak>0?' в плюс':' в минус'):'При своих')}</div>${btn('Сравнить с другим игроком',"compare('"+id+"')")}${btn("Сравнить сезоны",`seasons(\'${id}\')`,"full")}<h3>Последние игры</h3>`+gs.filter(g=>id in g.r).slice(-5).reverse().map(g=>btn(label(g)+money(g.r[id]),"game('"+g.id+"')",'row line')).join('')}
 function details(id){modal('Статистика',profile(id))}
@@ -157,7 +163,16 @@ function drawResultsPng(canvas,gs,rows,last){
  const cells=rows.map((p,i)=>[
    String(i+1).padStart(2,'0'),db.p[p.id][0],amount(p.total),amount(p.avg),String(p.count),amount(last.r[p.id])
  ]);
- const widths=[64,320,150,140,80,198].map((width,i)=>{
+ const previous=stats(gs.slice(0,-1));
+ const movements=rows.map((p,i)=>{
+   const {text,tone}=rankMovement(previous,p.id,i);
+   return {text:text.replace(' ',''),color:tone==='pos'?green:tone==='neg'?red:muted};
+ });
+ ctx.font=font(20);
+ const rankWidth=Math.ceil(Math.max(...cells.map(row=>ctx.measureText(row[0]).width)));
+ ctx.font=font(15);
+ const movementWidth=Math.ceil(Math.max(...movements.map(m=>ctx.measureText(m.text).width)));
+ const widths=[18+rankWidth+10+movementWidth+18,320,150,140,80,198].map((width,i)=>{
    if(i===1)return width;
    ctx.font=font(15);
    const headingWidth=ctx.measureText(headers[i]).width;
@@ -217,7 +232,9 @@ function drawResultsPng(canvas,gs,rows,last){
    const h=heights[i],mid=y+h/2;
    fill(left,y,tableWidth,h,i===0?'#15332c':i%2?'#121d25':'#101922');
    fill(left,y+h-1,tableWidth,1,'#202e38');
-   write(row[0],positions[0],mid,i===0?green:muted,20,700,'center');
+   const rankRight=left+18+rankWidth;
+   write(row[0],rankRight,mid,i===0?green:muted,20,700,'right');
+   write(movements[i].text,rankRight+10,mid,movements[i].color,15);
    names[i].forEach((line,j)=>write(line,positions[1],mid+(j-(names[i].length-1)/2)*28));
    for(const column of [2,3,4,5]){
      const value=row[column];
