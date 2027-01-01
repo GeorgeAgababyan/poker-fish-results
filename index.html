@@ -250,24 +250,42 @@ function exportTable(){
    dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
    preview.src=url;preview.hidden=false;
    status.textContent='';
-   const link=document.createElement('a');
-   link.href=url;link.download=filename;link.hidden=true;
-   const save=document.createElement('button');
-   save.className='full primary';save.textContent='Сохранить PNG';
-   const download=()=>{
-     link.click();
-     status.textContent='Если загрузка не началась, удержи картинку и выбери сохранение.';
+   const hint=' Попробуй удержать картинку: если появится меню, выбери доступное действие.';
+   const copy=document.createElement('button');
+   copy.className='full primary';copy.textContent='Скопировать';
+   copy.onclick=async()=>{
+     if(copy.disabled)return;
+     copy.disabled=true;
+     status.textContent='';
+     try{
+       if(typeof ClipboardItem!=='function'||!navigator.clipboard?.write||ClipboardItem.supports?.('image/png')===false){
+         status.textContent='Копирование картинок здесь недоступно.'+hint;
+         return;
+       }
+       await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+       status.textContent='Картинка скопирована.';
+     }catch{
+       status.textContent='Не удалось скопировать картинку.'+hint;
+     }finally{copy.disabled=false}
    };
-   save.onclick=download;
    const share=document.createElement('button');
    share.className='full';share.textContent='Поделиться';
-   const files=[new File([blob],filename,{type:'image/png'})];
+   const shareData=typeof File==='function'?{files:[new File([blob],filename,{type:'image/png'})]}:null;
    share.onclick=async()=>{
-     if(!navigator.share||!navigator.canShare?.({files})){download();return}
-     try{await navigator.share({files})}
-     catch(e){if(e.name!=='AbortError')download()}
+     if(share.disabled)return;
+     share.disabled=true;
+     status.textContent='';
+     try{
+       if(!shareData||!navigator.share||!navigator.canShare?.(shareData)){
+         status.textContent='Системное меню для PNG здесь недоступно. Можно попробовать скопировать картинку.'+hint;
+         return;
+       }
+       await navigator.share(shareData);
+     }catch(e){
+       if(e?.name!=='AbortError')status.textContent='Не удалось поделиться картинкой. Можно попробовать её скопировать.'+hint;
+     }finally{share.disabled=false}
    };
-   dialog.append(link,save,share);
+   dialog.append(copy,share);
  },'image/png');
 }
 function post(id){if(!admin)return;let g=find(id),s=season(g.d.slice(0,4)),gs=s.slice(0,s.indexOf(g)+1),r=stats(gs),prev=stats(gs.slice(0,-1)),a=scores(g),facts=[],line=([i,n])=>tag(i)+' '+fmt(n);
