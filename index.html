@@ -49,8 +49,9 @@ function hydrate(data){
  }catch{}}
  if(!yr){
    const now=new Date();
-   const year=String(now.getFullYear());
-   selectYear(+year>=2027||season(year).length?year:all().at(-1)?.d.slice(0,4)||year,now);
+   const last=all().findLast(game=>Object.keys(game.r).length);
+   yr=last?last.d.slice(0,4):String(now.getFullYear());
+   q=quarterOfMonth(last?+last.d.slice(5,7):now.getMonth()+1);
  }
 }
 async function loadFish(){hydrate(await api('getMiniAppData'));draw()}
@@ -237,7 +238,6 @@ function exportTable(){
  const gs=games().filter(g=>Object.keys(g.r).length);
  if(!gs.length)return modal('Общие результаты',empty);
  const canvas=document.createElement('canvas');
- const filename='FishResults-'+yr+(q?'-Q'+q:'')+'.png';
  try{drawResultsPng(canvas,gs,stats(gs),gs.at(-1))}
  catch{return modal('Общие результаты','<p>Не удалось создать PNG.</p>')}
  modal('Общие результаты','<p id="png-status" role="status">Готовим PNG…</p><img id="png-preview" alt="Таблица общих результатов" style="width:100%;height:auto" hidden>');
@@ -250,7 +250,38 @@ function exportTable(){
    dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
    preview.src=url;preview.hidden=false;
    status.textContent='';
-   const hint=' Попробуй удержать картинку: если появится меню, выбери доступное действие.';
+   const mobile=/^(android|ios)$/.test(tg?.platform)||/Android|iPhone|iPad/.test(navigator.userAgent);
+   const hint=' Можно отправить PNG в личный чат с ботом.';
+   const send=document.createElement('button');
+   send.className='full';send.textContent='Отправить в бот';
+   const showBotChat=()=>{
+     const chat=document.createElement('a');
+     chat.href='https://t.me/Fishresultsbot';
+     chat.className='pos';chat.textContent='Открыть чат с ботом';
+     chat.target='_blank';chat.rel='noopener';
+     if(tg?.openTelegramLink)chat.onclick=e=>{e.preventDefault();tg.openTelegramLink(chat.href)};
+     status.append(' ',chat);
+   };
+   send.onclick=async()=>{
+     if(send.disabled)return;
+     send.disabled=true;
+     status.textContent='Отправляем PNG в личный чат с ботом…';
+     try{
+       if(blob.size>4*1024*1024)throw Error('PNG больше 4 МБ.');
+       const png=await new Promise((resolve,reject)=>{
+         const reader=new FileReader();
+         reader.onload=()=>resolve(reader.result.split(',')[1]);
+         reader.onerror=()=>reject(Error('Не удалось прочитать PNG.'));
+         reader.readAsDataURL(blob);
+       });
+       await api('sendMiniAppPng',{mime:blob.type,png});
+       status.textContent='PNG отправлен в личный чат с ботом.';
+     }catch(e){
+       status.textContent=e instanceof TypeError?'Не удалось связаться с сервером. Проверь чат перед повторной отправкой.':e.message;
+       send.disabled=false;
+     }
+     showBotChat();
+   };
    const copy=document.createElement('button');
    copy.className='full primary';copy.textContent='Скопировать';
    copy.onclick=async()=>{
@@ -263,29 +294,12 @@ function exportTable(){
          return;
        }
        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-       status.textContent='Картинка скопирована.';
+       status.textContent=mobile?'Попробуй вставить картинку.'+hint:'Картинка скопирована.';
      }catch{
        status.textContent='Не удалось скопировать картинку.'+hint;
      }finally{copy.disabled=false}
    };
-   const share=document.createElement('button');
-   share.className='full';share.textContent='Поделиться';
-   const shareData=typeof File==='function'?{files:[new File([blob],filename,{type:'image/png'})]}:null;
-   share.onclick=async()=>{
-     if(share.disabled)return;
-     share.disabled=true;
-     status.textContent='';
-     try{
-       if(!shareData||!navigator.share||!navigator.canShare?.(shareData)){
-         status.textContent='Системное меню для PNG здесь недоступно. Можно попробовать скопировать картинку.'+hint;
-         return;
-       }
-       await navigator.share(shareData);
-     }catch(e){
-       if(e?.name!=='AbortError')status.textContent='Не удалось поделиться картинкой. Можно попробовать её скопировать.'+hint;
-     }finally{share.disabled=false}
-   };
-   dialog.append(copy,share);
+   dialog.append(copy,send);
  },'image/png');
 }
 function post(id){if(!admin)return;let g=find(id),s=season(g.d.slice(0,4)),gs=s.slice(0,s.indexOf(g)+1),r=stats(gs),prev=stats(gs.slice(0,-1)),a=scores(g),facts=[],line=([i,n])=>tag(i)+' '+fmt(n);
