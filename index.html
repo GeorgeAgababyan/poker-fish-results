@@ -47,7 +47,11 @@ function hydrate(data){
    const saved=draft||JSON.parse(localStorage.getItem(key));
    if(saved&&(!saved.id||map.has(saved.id))&&Object.keys(saved.r).every(i=>p[i])&&/^[0-9-]*$/.test(saved.d)&&Object.values(saved.r).every(v=>v===''||Number.isFinite(+v)))db.draft=saved;
  }catch{}}
- if(!yr)yr=season(String(new Date().getFullYear())).length?String(new Date().getFullYear()):all().at(-1)?.d.slice(0,4)||String(new Date().getFullYear());
+ if(!yr){
+   const now=new Date();
+   const year=String(now.getFullYear());
+   selectYear(+year>=2027||season(year).length?year:all().at(-1)?.d.slice(0,4)||year,now);
+ }
 }
 async function loadFish(){hydrate(await api('getMiniAppData'));draw()}
 async function work(fn){
@@ -76,7 +80,7 @@ function commitGame(){return work(async()=>{
  draft.request_id??=crypto.randomUUID();persist();
  const {id,d,r,original,request_id}=draft;
  const data=await api('saveMiniAppGame',{id,original,request_id,game_date:d,allowSameDate:db.g.some(x=>x.d===d&&x.id!==id),results:Object.entries(r).map(([player_id,v])=>({player_id,amount_rub:+v}))});
- delete db.draft;persist();$('pop').close();yr=d.slice(0,4);q=0;
+ delete db.draft;persist();$('pop').close();yr=d.slice(0,4);q=+yr>=2027?quarterOfMonth(+d.slice(5,7)):0;
  const item={id:data.game_id,d,r:Object.fromEntries(Object.entries(r).map(([i,v])=>[i,+v]))};
  if(id)db.g[db.g.findIndex(g=>g.id===id)]=item;else db.g.push(item);
  go('history');toast('Игра сохранена');
@@ -95,7 +99,12 @@ let db={p:{},g:[]},admin=false,page='home',yr='',q=0,sort='total',min=1,other=''
 
 
 
-const name=id=>esc(db.p[id][0]),nick=id=>db.p[id][1]||'',tag=id=>nick(id)?'@'+nick(id).replace(/^@/,''):db.p[id][0],all=()=>db.g.slice().sort((a,b)=>a.d.localeCompare(b.d)),season=y=>all().filter(g=>g.d.startsWith(y)),games=()=>season(yr).filter(g=>!q||Math.ceil(+g.d.slice(5,7)/3)===q),label=g=>'Игра №'+(season(g.d.slice(0,4)).indexOf(g)+1)+' от '+date(g.d);
+const quarterOfMonth=month=>Math.ceil(month/3);
+function selectYear(year,now=new Date()){
+ yr=year;
+ q=+year<2027?0:+year===now.getFullYear()?quarterOfMonth(now.getMonth()+1):1;
+}
+const name=id=>esc(db.p[id][0]),nick=id=>db.p[id][1]||'',tag=id=>nick(id)?'@'+nick(id).replace(/^@/,''):db.p[id][0],all=()=>db.g.slice().sort((a,b)=>a.d.localeCompare(b.d)),season=y=>all().filter(g=>g.d.startsWith(y)),games=()=>season(yr).filter(g=>!q||quarterOfMonth(+g.d.slice(5,7))===q),gameNumber=g=>season(g.d.slice(0,4)).indexOf(g)+1,label=g=>'Игра №'+gameNumber(g)+' от '+date(g.d);
 function stats(gs){
 const map=new Map;
 for(const g of gs)for(const [id,n] of Object.entries(g.r)){if(!map.has(id))map.set(id,[]);map.get(id).push(n)}
@@ -109,7 +118,11 @@ const money=n=>`<b class="${n<0?'neg':n>0?'pos':''}">${fmt(n)}</b>`,btn=(t,js,c=
 function modal(t,b){$('pop').innerHTML=`<div class="row"><h2>${t}</h2>${btn('✕',"$('pop').close()",'pill')}</div>`+b;if(!$('pop').open)$('pop').showModal()}
 function toast(t){$('note').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('note').textContent='',2400)}
 
-function filters(){return `<div class="flex"><select aria-label="Год" onchange="yr=this.value;lifetime=false;draw()">${[...new Set(all().map(g=>g.d.slice(0,4)))].reverse().map(y=>`<option ${yr==y?'selected':''}>${y}</option>`).join('')}</select><div class="seg">${['Год','I кв.','II кв.','III кв.','IV кв.'].map((t,i)=>btn(t,'q='+i+';lifetime=false;draw()',q===i?'on':'')).join('')}</div></div>`}
+const quarterNames=['','I','II','III','IV'];
+function filters(){
+ const years=[...new Set([yr,...all().map(g=>g.d.slice(0,4))])].sort().reverse();
+ return `<div class="flex"><select aria-label="Год" onchange="selectYear(this.value);lifetime=false;draw()">${years.map(y=>`<option ${yr===y?'selected':''}>${y}</option>`).join('')}</select><div class="seg">${quarterNames.map((t,i)=>i||+yr<2027?btn(i?t+' кв.':'Год','q='+i+';lifetime=false;draw()',q===i?'on':''):'').join('')}</div></div>`;
+}
 const paths={home:'M4 20V12H8V20ZM10 20V4H14V20ZM16 20V8H20V20Z',history:'M4 10A9 9 0 1 1 5 17M4 4V10H10M12 7V12L16 14',awards:'M7 3H17V10A5 5 0 0 1 7 10ZM7 5H3Q3 12 7 12M17 5H21Q21 12 17 12M12 15V20M7 21H17',profile:'M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21Q4 14 12 14T20 21',manage:'M3 7H21M3 17H21M8 4V10M16 14V20'};
 function go(p){lifetime=false;$('pop').close();page=p;draw();scrollTo(0,0)}
 function draw(){
@@ -133,7 +146,130 @@ function historyView(){return '<h2>История игр</h2>'+(games().reverse(
 function game(id){let g=find(id);modal(label(g),scores(g).map(([i,n])=>btn(name(i)+money(n),`details('${i}')`,'line row')).join('')+(admin?btn('Исправить результаты',`edit('${id}')`,'full primary')+btn('Пост',`post('${id}')`,'full'):''))}
 function output(t,text){if(!admin)return;modal(t,'<textarea id="out"></textarea>'+btn('Скопировать текст','copyText()','full primary')+(t.includes('Telegram')?btn('Открыть Telegram','sharePost()','full'):''));$('out').value=text}
 async function copyText(){let el=$('out');try{await navigator.clipboard.writeText(el.value)}catch{el.select();if(!document.execCommand('copy'))return toast('Текст выделен — нажми ⌘C')}toast('Скопировано')}
-function exportTable(){output('Таблица', [yr+(q?' · '+q+' квартал':''),'Итог | Среднее за игру | Игр сыграно | Имя игрока',...board().map(p=>[fmt(p.total),fmt(p.avg),p.count,db.p[p.id][0]].join(' | '))].join('\n'))}
+function drawResultsPng(canvas,gs,rows,last){
+ const ctx=canvas.getContext('2d');
+ const ink='#eff4f7',muted='#94a5b4',green='#65e8ba',red='#ff888c';
+ const headers=['#','Игрок','Итог, ₽','Среднее, ₽','Игры','Последняя игра, ₽'];
+ const font=(size,weight=700)=>weight+' '+size+'px system-ui, sans-serif';
+ const signed=new Intl.NumberFormat('ru-RU',{signDisplay:'exceptZero',maximumFractionDigits:0});
+ const amount=value=>value===undefined?'—':signed.format(Math.round(value)).replace('-','−');
+ const cells=rows.map((p,i)=>[
+   String(i+1).padStart(2,'0'),db.p[p.id][0],amount(p.total),amount(p.avg),String(p.count),amount(last.r[p.id])
+ ]);
+ const widths=[64,320,150,140,80,198].map((width,i)=>{
+   if(i===1)return width;
+   ctx.font=font(15);
+   const headingWidth=ctx.measureText(headers[i]).width;
+   ctx.font=font(22);
+   return Math.ceil(Math.max(width,headingWidth+36,...cells.map(row=>ctx.measureText(row[i]).width+36)));
+ });
+ const wrap=value=>{
+   ctx.font=font(22);
+   const lines=[];
+   let line='';
+   for(const word of value.trim().split(/\s+/)){
+     const next=line?line+' '+word:word;
+     if(ctx.measureText(next).width<=widths[1]-36){line=next;continue}
+     if(line)lines.push(line);
+     line='';
+     const letters=typeof Intl.Segmenter==='function'
+       ?Array.from(new Intl.Segmenter('ru').segment(word),part=>part.segment):Array.from(word);
+     for(const letter of letters){
+       if(ctx.measureText(line+letter).width>widths[1]-36){lines.push(line);line=''}
+       line+=letter;
+     }
+   }
+   return [...lines,line];
+ };
+ const names=cells.map(row=>wrap(row[1]));
+ const heights=names.map(lines=>Math.max(67,lines.length*28+24));
+ const left=44,tableTop=218,headerHeight=57,tableWidth=sum(widths);
+ const tableHeight=headerHeight+sum(heights),bottom=tableTop+tableHeight;
+ const width=left*2+tableWidth,height=bottom+116;
+ const scale=width<=2048&&height<=2048?2:1;
+ canvas.width=width*scale;canvas.height=height*scale;
+ ctx.scale(scale,scale);
+ const fill=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+ const write=(value,x,y,color=ink,size=22,weight=700,align='left')=>{
+   ctx.font=font(size,weight);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';
+   ctx.fillText(value,x,y);
+ };
+ fill(0,0,width,height,'#0b1117');
+ fill(left,38,36,36,'#17372f');
+ write('♠',left+18,57,green,28,700,'center');
+ write('FISH',left+48,58,ink,24,800);
+ write('RESULTS',left+107,58,green,24,800);
+ write('Общие результаты',left,134,ink,44,800);
+ const months=['','Январь — март','Апрель — июнь','Июль — сентябрь','Октябрь — декабрь'];
+ write('Сезон '+yr+(q?' · '+quarterNames[q]+' квартал · '+months[q]:''),left,178,green,20);
+ const positions=widths.map((w,i)=>left+sum(widths.slice(0,i))+(i===0?w/2:i===1?16:w-18));
+ const alignments=['center','left','right','right','right','right'];
+ ctx.save();
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(left,tableTop,tableWidth,tableHeight,20);
+ else ctx.rect(left,tableTop,tableWidth,tableHeight);
+ ctx.clip();
+ fill(left,tableTop,tableWidth,headerHeight,'#15202a');
+ headers.forEach((value,i)=>write(value,positions[i],tableTop+headerHeight/2,muted,15,700,alignments[i]));
+ let y=tableTop+headerHeight;
+ cells.forEach((row,i)=>{
+   const h=heights[i],mid=y+h/2;
+   fill(left,y,tableWidth,h,i===0?'#15332c':i%2?'#121d25':'#101922');
+   fill(left,y+h-1,tableWidth,1,'#202e38');
+   write(row[0],positions[0],mid,i===0?green:muted,20,700,'center');
+   names[i].forEach((line,j)=>write(line,positions[1],mid+(j-(names[i].length-1)/2)*28));
+   for(const column of [2,3,4,5]){
+     const value=row[column];
+     const color=value.startsWith('+')?green:value.startsWith('−')?red:value==='—'?muted:ink;
+     write(value,positions[column],mid,color,22,700,'right');
+   }
+   y+=h;
+ });
+ ctx.restore();
+ ctx.strokeStyle='#25343f';ctx.stroke();
+ write('Игр: '+gs.length+' · Игроков: '+rows.length,left,bottom+34,muted,16);
+ write('Последняя игра: № '+gameNumber(last)+' · '+date(last.d),width-left,bottom+34,muted,16,600,'right');
+ fill(left,bottom+64,tableWidth,3,'#25343f');
+ fill(left,bottom+64,124,3,green);
+}
+function exportTable(){
+ if(!admin)return;
+ const gs=games().filter(g=>Object.keys(g.r).length);
+ if(!gs.length)return modal('Общие результаты',empty);
+ const canvas=document.createElement('canvas');
+ const filename='FishResults-'+yr+(q?'-Q'+q:'')+'.png';
+ try{drawResultsPng(canvas,gs,stats(gs),gs.at(-1))}
+ catch{return modal('Общие результаты','<p>Не удалось создать PNG.</p>')}
+ modal('Общие результаты','<p id="png-status" role="status">Готовим PNG…</p><img id="png-preview" alt="Таблица общих результатов" style="width:100%;height:auto" hidden>');
+ const preview=$('png-preview'),dialog=$('pop');
+ canvas.toBlob(blob=>{
+   if(!dialog.open||$('png-preview')!==preview)return;
+   const status=$('png-status');
+   if(!blob){status.textContent='Не удалось создать PNG.';return}
+   const url=URL.createObjectURL(blob);
+   dialog.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});
+   preview.src=url;preview.hidden=false;
+   status.textContent='';
+   const link=document.createElement('a');
+   link.href=url;link.download=filename;link.hidden=true;
+   const save=document.createElement('button');
+   save.className='full primary';save.textContent='Сохранить PNG';
+   const download=()=>{
+     link.click();
+     status.textContent='Если загрузка не началась, удержи картинку и выбери сохранение.';
+   };
+   save.onclick=download;
+   const share=document.createElement('button');
+   share.className='full';share.textContent='Поделиться';
+   const files=[new File([blob],filename,{type:'image/png'})];
+   share.onclick=async()=>{
+     if(!navigator.share||!navigator.canShare?.({files})){download();return}
+     try{await navigator.share({files})}
+     catch(e){if(e.name!=='AbortError')download()}
+   };
+   dialog.append(link,save,share);
+ },'image/png');
+}
 function post(id){if(!admin)return;let g=find(id),s=season(g.d.slice(0,4)),gs=s.slice(0,s.indexOf(g)+1),r=stats(gs),prev=stats(gs.slice(0,-1)),a=scores(g),facts=[],line=([i,n])=>tag(i)+' '+fmt(n);
 for(let [i,n] of a){let p=r.find(x=>x.id===i),b=prev.find(x=>x.id===i);if(!b)continue;let d=prev.indexOf(b)-r.indexOf(p);const missed=gs.length-2-gs.slice(0,-1).map(x=>i in x.r).lastIndexOf(true);
 if(missed>=4)facts.push(tag(i)+' возвращается после пропуска '+missed+' игр!)');
