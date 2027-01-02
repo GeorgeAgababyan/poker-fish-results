@@ -1,8 +1,17 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://telegram.org/js/telegram-web-app.js"></script><title>Результаты фишей · 2.0</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script src="https://telegram.org/js/telegram-web-app.js"></script><title>Результаты фишей · 2.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090e13;color:#eff4f7;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;--g:#65e8ba;--m:#94a5b4;--b:#202c36;--r:#ff888c}main,nav{max-width:550px;margin:auto;background:#0e151d}main{min-height:100vh;padding:18px 15px 115px}header,.row,.flex,nav{display:flex;align-items:center;gap:9px}header,.row,nav{justify-content:space-between}header{margin-bottom:23px}h1,h2,h3,p{margin:0}h1{font-size:clamp(16px,4.7vw,21px);letter-spacing:-.7px}h2{font-size:21px;letter-spacing:-.6px;margin:21px 0 14px}h3{font-size:16px;margin:12px 0}button,input,select,textarea{font:inherit;color:inherit;background:var(--b);border:0;border-radius:12px;padding:12px;min-width:0}button,select{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}button:hover{filter:brightness(1.15)}select{font-size:13px;padding:10px 6px}small,.m,footer{font-size:12px;color:var(--m);line-height:1.55}small{display:block}.pos{color:var(--g)}.neg{color:var(--r)}.primary,.on{background:var(--g);color:#08231d}.pill{border-radius:24px;padding:8px 11px;font-size:12px}.card,.hero{background:#16202b;border:1px solid #22303c;border-radius:19px;padding:15px;margin:12px 0}.hero{background:radial-gradient(ellipse at 90% 15%,#19433e,transparent 70%),#12272a;border-color:#235047;cursor:pointer}.hero small{color:#afcfc7}.big{font-size:31px;font-weight:730;letter-spacing:-1px;margin:5px 0}.hero svg{width:100%;display:block}.hero .row:last-child{border-top:1px solid #30504e;padding-top:10px;margin-top:8px}.seg{display:flex;gap:2px;background:#17212c;padding:3px;border-radius:12px;flex:1}.seg button{flex:1;padding:9px 3px;background:none;color:var(--m);font-size:13px}.seg .on{background:#31404d;color:white;border-radius:9px}.plain{background:none;color:var(--g);padding:7px 0;font-size:13px}.list{background:#151f29;border-radius:17px;padding:0 12px}.line{padding:13px 0;border-radius:0;border-bottom:1px solid #25313c;background:none;width:100%;text-align:left;font-weight:500}.line:last-child{border:0}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.rank{width:20px;text-align:center;font-size:13px;color:var(--m)}.ava{display:grid;place-items:center;border-radius:50%;width:33px;height:33px;font-weight:700;font-size:14px}.right{text-align:right}.full,input,textarea{width:100%;margin:6px 0}nav{position:fixed;bottom:0;left:0;right:0;background:#131d27f7;border-top:1px solid #293844;padding:9px 6px calc(10px + env(safe-area-inset-bottom))}nav button{background:none;padding:5px 2px;color:var(--m);font-size:11px;flex:1}nav svg{display:block;margin:0 auto 5px}nav .add{flex:0 0 46px;background:var(--g);color:#08231d;border-radius:16px;font-size:27px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.tile{background:#192530;border-radius:15px;padding:14px;text-align:left;overflow-wrap:anywhere}.tile b{display:block;margin:6px 0;font-size:17px}dialog{background:#131e29;color:inherit;border:none;border-radius:22px;width:min(96%,510px);max-height:88dvh;padding:17px}dialog::backdrop{background:#02070bc9}dialog h2{margin:0}textarea{height:44vh;resize:vertical;line-height:1.5}footer{text-align:center;margin:24px 0}#note{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#dbfff1;color:#12211b;border-radius:12px;padding:12px;width:max-content;max-width:90%}#note:empty{display:none}.entry{width:95px;text-align:right}.chart{width:100%}.badge{color:#f7ce79;font-weight:700}label{display:block;margin-top:10px}p{line-height:1.5}summary{cursor:pointer}
+.award-icon{display:inline-block;font-size:27px}
+.award-modal-icon{display:block;font-size:52px;text-align:center;margin:14px 0}
+.achievement-summary{text-align:left;padding:10px 12px}
+.achievement-summary .m{display:block}
+.achievement-icons{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;font-size:19px}
+.achievement-row{display:flex;align-items:flex-start;gap:10px}
+.achievement-row .m{display:block;margin-top:3px}
+.achievement-locked{color:var(--m)}
+.achievement-locked .achievement-icon,.achievement-locked .award-modal-icon{filter:grayscale(1);opacity:.65}
 </style>
-<main><header><div class="flex"><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#65e8ba"/><path fill="#09231d" d="M6 12 14 17 Q24 6 35 20 24 34 14 23L6 28Q10 20 6 12"/><circle cx="27" cy="18" r="2" fill="#65e8ba"/></svg><h1>Результаты фишей</h1></div><button id="role" class="pill" onclick="start()"></button></header><section id="app">Загрузка…</section><footer>Результаты фишей · 2.0</footer></main><nav id="nav"></nav><dialog id="pop"></dialog><div id="note"></div>
+<main><header><div class="flex"><svg width="35" height="35" viewBox="0 0 40 40"><rect width="40" height="40" rx="13" fill="#65e8ba"/><path fill="#09231d" d="M6 12 14 17 Q24 6 35 20 24 34 14 23L6 28Q10 20 6 12"/><circle cx="27" cy="18" r="2" fill="#65e8ba"/></svg><h1>Результаты фишей</h1></div><button id="role" class="pill" onclick="start()"></button></header><section id="app">Загрузка…</section><footer>Результаты фишей · 2.1</footer></main><nav id="nav"></nav><dialog id="pop"></dialog><div id="note"></div>
 <script>
 const API_URL='https://script.google.com/macros/s/AKfycbxdUHAbbKInLGavp4JFihlHCVjiuX_rTXNvrFBpDCCJ8cy6Bw-jSjV6JX0v0S06dM8K0A/exec';
 const tg=window.Telegram?.WebApp;
@@ -141,13 +150,101 @@ function rankMovement(previous,id,index){
 }
 function home(){const gs=games(),rows=stats(gs),prev=stats(gs.slice(0,-1)).filter(p=>p.count>=min).sort((a,b)=>b[sort]-a[sort]);
 return (!me?btn(links.mine?.status==="pending"?"Заявка на рассмотрении":"Выбрать свой профиль →",admin?"go('manage')":"go('profile')","full"):"")+hero(rows.find(p=>p.id===me),rows)+`<div class="row"><h2>Рейтинг</h2>${btn('Сравнить ↗','compare()')}</div><div class="row"><select onchange="sort=this.value;draw()">${Object.entries({total:'По итогу',avg:'По среднему',count:'По числу игр'}).map(([v,t])=>`<option value="${v}" ${v===sort?'selected':''}>${t}</option>`).join('')}</select><select onchange="min=+this.value;draw()">${[1,5,10,20].map(n=>`<option value="${n}" ${n===min?'selected':''}>${n===1?'Все игроки':n+'+ игр'}</option>`).join('')}</select></div><br><div class="list">`+(board().map((p,i)=>{const movement=rankMovement(prev,p.id,i),h=[42,190,20,150,260,210][i%6];return `<button class="line row" onclick="details('${p.id}')"><span class="rank ${i<3?'badge':''}">${i+1}</span><span class="ava" style="background:hsl(${h} 35% 22%);color:hsl(${h} 80% 78%)">${name(p.id)[0]}</span><span class="grow">${name(p.id)}${p.id===me?' <i class="pos">· я</i>':''}<small>${p.count} игр · ср. ${fmt(p.avg)}</small></span><span class="right">${money(p.total)}<small class="${movement.tone}">${movement.text}</small></span></button>`}).join('')||'<p class="m">Нет игроков для этих фильтров</p>')+'</div>'+(admin?btn('Сгенерировать таблицу','exportTable()','full'):'')}
-function profile(id){const gs=games(),rows=stats(gs),p=rows.find(x=>x.id===id);if(!p)return empty;
-return `<h2>${name(id)} · №${rows.indexOf(p)+1}</h2><div class="big">${money(p.total)}</div>${graph(p.a)}<div class="grid">${tile('Игр',p.count+' из '+gs.length)+tile('Среднее',money(p.avg))+tile('Лучшая игра',money(p.max))+tile('Худшая игра',money(p.low))+tile('В плюсе',p.win+' из '+p.count)+tile('Серия сейчас',p.streak?Math.abs(p.streak)+(p.streak>0?' в плюс':' в минус'):'При своих')}</div>${btn('Сравнить с другим игроком',"compare('"+id+"')")}${btn("Сравнить сезоны",`seasons(\'${id}\')`,"full")}<h3>Последние игры</h3>`+gs.filter(g=>id in g.r).slice(-5).reverse().map(g=>btn(label(g)+money(g.r[id]),"game('"+g.id+"')",'row line')).join('')}
-function details(id){modal('Статистика',profile(id))}
+const achievementDefinitions=[
+ ['😎','На чиле','Сыграть 3 игры подряд со строго положительным результатом.',p=>p.best>=3],
+ ['🍀','Подозрительно везучий','Сыграть 5 игр подряд со строго положительным результатом.',p=>p.best>=5],
+ ['⚡','Режим бога','Сыграть 7 игр подряд со строго положительным результатом.',p=>p.best>=7],
+ ['🧿','Карма, где ты?','Сыграть 3 игры подряд со строго отрицательным результатом.',p=>p.worst>=3],
+ ['🌒','Чёрная полоса','Сыграть 5 игр подряд со строго отрицательным результатом.',p=>p.worst>=5],
+ ['🕹️','Режим хардкор','Сыграть 7 игр подряд со строго отрицательным результатом.',p=>p.worst>=7],
+ ['🎉','Касса аплодирует','Закончить одну игру с результатом больше +10 000 ₽.',p=>p.max>10000],
+ ['🕊️','Деньги на каникулах','Закончить одну игру с результатом меньше −10 000 ₽.',p=>p.min<-10000],
+ ['⚖️','Ни вашим ни нашим','Хотя бы один раз закончить сыгранную игру с результатом ровно 0 ₽.',p=>p.zero],
+ ['🎢','Американские горки','Десять раз сменить знак накопленного итога: с плюса на минус или наоборот. Нулевые итоги пропускаются, первый выход из нуля не считается.',p=>p.crossings>=10],
+ ['🏅','Первая победа','Впервые закончить игру со строго положительным результатом.',p=>p.best>=1]
+];
+const achievementSeriesNote='Считаются игры с участием игрока. Пропущенные игры не сбивают серию, результат 0 ₽ прерывает её.';
+function earnedAchievements(id){
+ const progress={best:0,worst:0,max:0,min:0,zero:false,crossings:0};
+ let run=0,balance=0,lastSign=0;
+ for(const game of all()){
+  if(!Object.hasOwn(game.r,id))continue;
+  const amount=game.r[id];
+  run=amount>0?Math.max(0,run)+1:amount<0?Math.min(0,run)-1:0;
+  progress.best=Math.max(progress.best,run);
+  progress.worst=Math.max(progress.worst,-run);
+  progress.max=Math.max(progress.max,amount);
+  progress.min=Math.min(progress.min,amount);
+  if(amount===0)progress.zero=true;
+  balance+=amount;
+  const sign=Math.sign(balance);
+  if(sign){
+   if(lastSign&&lastSign!==sign)progress.crossings++;
+   lastSign=sign;
+  }
+ }
+ return achievementDefinitions.map(([, , ,earned])=>earned(progress));
+}
+function achievementSummary(id,inDialog){
+ const earned=earnedAchievements(id);
+ const icons=achievementDefinitions.filter((_,index)=>earned[index]).map(([icon])=>`<span>${icon}</span>`).join('');
+ const preview=icons?`<span class="achievement-icons" aria-hidden="true">${icons}</span>`:'';
+ return btn(`<b>Ачивки</b><span class="m">${earned.filter(Boolean).length} из ${achievementDefinitions.length} · Все условия →</span>${preview}`,
+  `showAchievements('${id}',${inDialog})`,'full achievement-summary');
+}
+function showAchievements(id,inDialog){
+ const earned=earnedAchievements(id);
+ const list=achievementDefinitions.map(([icon,title,description],index)=>btn(
+  `<span class="achievement-icon" aria-hidden="true">${icon}</span><span><b>${title}</b><span class="m">${description} · ${earned[index]?'Получена':'Ещё не получена'}</span></span>`,
+  `showAchievement('${id}',${index},${inDialog})`,`line achievement-row ${earned[index]?'':'achievement-locked'}`)).join('');
+ modal('Ачивки',`<p class="m">${name(id)} · За всю историю. ${achievementSeriesNote}</p>`+
+  (inDialog?btn('← К профилю',`details('${id}')`,'full'):'')+list);
+}
+function showAchievement(id,index,inDialog){
+ const [icon,title,description]=achievementDefinitions[index];
+ const earned=earnedAchievements(id)[index];
+ modal(title,`<div class="${earned?'':'achievement-locked'}"><span class="award-modal-icon" aria-hidden="true">${icon}</span><p>${description}</p>${index<6?`<p class="m">${achievementSeriesNote}</p>`:''}<p class="m">${earned?'Получена':'Ещё не получена'}</p></div>`+
+  btn('← Все ачивки',`showAchievements('${id}',${inDialog})`,'full'));
+}
+function profile(id,inDialog=false){const gs=games(),rows=stats(gs),p=rows.find(x=>x.id===id);
+const achievements=achievementSummary(id,inDialog);
+if(!p)return `<h2>${name(id)}</h2>`+achievements+empty;
+return `<h2>${name(id)} · №${rows.indexOf(p)+1}</h2><div class="big">${money(p.total)}</div>${graph(p.a)}${achievements}<div class="grid">${tile('Игр',p.count+' из '+gs.length)+tile('Среднее',money(p.avg))+tile('Лучшая игра',money(p.max))+tile('Худшая игра',money(p.low))+tile('В плюсе',p.win+' из '+p.count)+tile('Серия сейчас',p.streak?Math.abs(p.streak)+(p.streak>0?' в плюс':' в минус'):'При своих')}</div>${btn('Сравнить с другим игроком',"compare('"+id+"')")}${btn("Сравнить сезоны",`seasons(\'${id}\')`,"full")}<h3>Последние игры</h3>`+gs.filter(g=>id in g.r).slice(-5).reverse().map(g=>btn(label(g)+money(g.r[id]),"game('"+g.id+"')",'row line')).join('')}
+function details(id){modal('Статистика',profile(id,true))}
 function compare(a=me,b=other){const gs=games(),ids=stats(gs).map(p=>p.id);if(ids.length<2)return modal('Сравнение',empty);if(!ids.includes(a))a=ids[0];if(!ids.includes(b)||a===b)b=ids.find(i=>i!==a);
 const list=stats(shared?gs.filter(g=>a in g.r&&b in g.r):gs),sel=(id,k)=>`<select class="grow" onchange="compare(${k?'this.value,\''+b+'\'':'\''+a+'\',this.value'})">${ids.map(i=>`<option value="${i}" ${i===id?'selected':''}>${name(i)}</option>`).join('')}</select>`;
 modal('Сравнение',`<br><div class="row">${sel(a,true)} vs ${sel(b,false)}</div>${btn(shared?'✓ Только общие игры':'Только общие игры',`shared=!shared;compare('${a}','${b}')`,shared?'full on':'full')}`+(list.length?Object.entries({total:'Итог',avg:'Среднее',count:'Игр',win:'В плюсе',max:'Максимум',low:'Минимум'}).map(([k,t])=>{const val=i=>{let v=list.find(p=>p.id===i)[k];return ['count','win'].includes(k)?v:money(v)};return `<div class="row line">${val(a)}<small>${t}</small>${val(b)}</div>`}).join(''):'Нет совместных игр'))}
-let lifetime=false;function awards(){const rows=stats(lifetime?all():games());return btn(lifetime?'За выбранный период':'Рекорды за всю историю','lifetime=!lifetime;draw()','full')+'<h2>'+(lifetime?'Рекорды клуба':'Награды')+'</h2><div class="grid">'+[['🩸','В тильте','worst'],['🎢','Размах результатов','swing'],['👑','Король стола','total'],['🐳','Спонсор','total',-1],['🔥','На апстрике','best'],['🚀','Развалил стол','max'],['💣','Всё по плану','low',-1],['🪑','Завсегдатай','count'],['🎯','Снайпер · 10+ игр','avg'],['🐦','Феникс · от минимума','recovery']].map(([icon,t,k,dir=1])=>{const r=rows.filter(p=>k!=='avg'||p.count>=10).sort((a,b)=>dir*(b[k]-a[k])),p=r[0];if(!p||(["best","worst","recovery"].includes(k)&&!p[k]))return '';return btn(`<span style="font-size:27px">${icon}</span><small>${t}</small><b>${r.filter(x=>x[k]===p[k]).map(x=>name(x.id)).join(', ')}</b>${['count','best','worst'].includes(k)?p[k]+' игр':money(p[k])}`,(lifetime?"seasons('":"details('")+p.id+"')",'tile')}).join('')+'</div>'+(rows.length?'':empty)}
+const awardDefinitions=[
+ ['🩸','В тильте','worst','Самая длинная серия игр подряд в минус.'],
+ ['🎢','Размах результатов','swing','Самая большая разница между результатами лучшей и худшей игры одного игрока.'],
+ ['👑','Король стола','total','Самая большая сумма результатов всех игр игрока.'],
+ ['🐳','Спонсор','total','Самая маленькая сумма результатов всех игр игрока.',-1],
+ ['🔥','На апстрике','best','Самая длинная серия игр подряд в плюс.'],
+ ['🚀','Развалил стол','max','Самый высокий результат за одну игру.'],
+ ['💣','Всё по плану','low','Самый низкий результат за одну игру.',-1],
+ ['🪑','Завсегдатай','count','Больше всего сыгранных игр.'],
+ ['🎯','Снайпер · 10+ игр','avg','Самый высокий средний результат за игру среди тех, кто сыграл хотя бы 10 игр.'],
+ ['🐦','Феникс · от минимума','recovery','Самый большой подъём накопленного итога от отрицательного минимума до результата одной из следующих игр.']
+];
+function showAward(index){
+ const [icon,title,,description]=awardDefinitions[index];
+ modal(title,`<span class="award-modal-icon" aria-hidden="true">${icon}</span><p>${description}</p>`);
+}
+let lifetime=false;
+function awards(){
+ const rows=stats(lifetime?all():games());
+ const cards=awardDefinitions.map(([icon,title,key,,dir=1],index)=>{
+  if(!lifetime&&!['total','max','low','count'].includes(key))return '';
+  const ranked=rows.filter(p=>key!=='avg'||p.count>=10).sort((a,b)=>dir*(b[key]-a[key]));
+  const winner=ranked[0];
+  if(!winner||(["best","worst","recovery"].includes(key)&&!winner[key]))return '';
+  const names=ranked.filter(p=>p[key]===winner[key]).map(p=>name(p.id)).join(', ');
+  const value=['count','best','worst'].includes(key)?winner[key]+' игр':money(winner[key]);
+  return btn(`<span class="award-icon" aria-hidden="true">${icon}</span><small>${title}</small><b>${names}</b>${value}`,`showAward(${index})`,'tile');
+ }).join('');
+ return btn(lifetime?'За выбранный период':'Рекорды за всю историю','lifetime=!lifetime;draw()','full')+
+  '<h2>'+(lifetime?'Рекорды клуба':'Награды')+'</h2><div class="grid">'+cards+'</div>'+(rows.length?'':empty);
+}
 const scores=g=>Object.entries(g.r).sort((a,b)=>b[1]-a[1]),find=id=>db.g.find(g=>g.id===id);
 function historyView(){return '<h2>История игр</h2>'+(games().reverse().map(g=>{const a=scores(g);return `<div class="card"><b>${label(g)}</b><small>${a.length} игроков</small><div class="row line"><span>♛ ${a.length?name(a[0][0]):'Нет результатов'}</span>${a.length?money(a[0][1]):''}</div><div class="row">${admin?btn('Пост',`post('${g.id}')`,'full'):''}${btn('Открыть',`game('${g.id}')`,'full primary')}</div></div>`}).join('')||empty)}
 function game(id){let g=find(id);modal(label(g),scores(g).map(([i,n])=>btn(name(i)+money(n),`details('${i}')`,'line row')).join('')+(admin?btn('Исправить результаты',`edit('${id}')`,'full primary')+btn('Пост',`post('${id}')`,'full'):''))}
