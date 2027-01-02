@@ -215,16 +215,11 @@ function compare(a=me,b=other){const gs=games(),ids=stats(gs).map(p=>p.id);if(id
 const list=stats(shared?gs.filter(g=>a in g.r&&b in g.r):gs),sel=(id,k)=>`<select class="grow" onchange="compare(${k?'this.value,\''+b+'\'':'\''+a+'\',this.value'})">${ids.map(i=>`<option value="${i}" ${i===id?'selected':''}>${name(i)}</option>`).join('')}</select>`;
 modal('Сравнение',`<br><div class="row">${sel(a,true)} vs ${sel(b,false)}</div>${btn(shared?'✓ Только общие игры':'Только общие игры',`shared=!shared;compare('${a}','${b}')`,shared?'full on':'full')}`+(list.length?Object.entries({total:'Итог',avg:'Среднее',count:'Игр',win:'В плюсе',max:'Максимум',low:'Минимум'}).map(([k,t])=>{const val=i=>{let v=list.find(p=>p.id===i)[k];return ['count','win'].includes(k)?v:money(v)};return `<div class="row line">${val(a)}<small>${t}</small>${val(b)}</div>`}).join(''):'Нет совместных игр'))}
 const awardDefinitions=[
- ['🩸','В тильте','worst','Самая длинная серия игр подряд в минус.'],
- ['🎢','Размах результатов','swing','Самая большая разница между результатами лучшей и худшей игры одного игрока.'],
- ['👑','Король стола','total','Самая большая сумма результатов всех игр игрока.'],
- ['🐳','Спонсор','total','Самая маленькая сумма результатов всех игр игрока.',-1],
- ['🔥','На апстрике','best','Самая длинная серия игр подряд в плюс.'],
- ['🚀','Развалил стол','max','Самый высокий результат за одну игру.'],
- ['💣','Всё по плану','low','Самый низкий результат за одну игру.',-1],
- ['🪑','Завсегдатай','count','Больше всего сыгранных игр.'],
- ['🎯','Снайпер · 10+ игр','avg','Самый высокий средний результат за игру среди тех, кто сыграл хотя бы 10 игр.'],
- ['🐦','Феникс · от минимума','recovery','Самый большой подъём накопленного итога от отрицательного минимума до результата одной из следующих игр.']
+ ['👑','Король стола','total','Самый большой плюс за период'],
+ ['🐳','Спонсор','total','Самый большой минус за период',-1],
+ ['🚀','Развалил стол','max','Самый большой плюс за одну игру'],
+ ['💣','Всё по плану','low','Самый большой минус за одну игру',-1],
+ ['🪑','Завсегдатай','count','Больше всего сыгранных игр.']
 ];
 function showAward(index){
  const [icon,title,,description]=awardDefinitions[index];
@@ -234,12 +229,11 @@ let lifetime=false;
 function awards(){
  const rows=stats(lifetime?all():games());
  const cards=awardDefinitions.map(([icon,title,key,,dir=1],index)=>{
-  if(!lifetime&&!['total','max','low','count'].includes(key))return '';
-  const ranked=rows.filter(p=>key!=='avg'||p.count>=10).sort((a,b)=>dir*(b[key]-a[key]));
+  const ranked=rows.slice().sort((a,b)=>dir*(b[key]-a[key]));
   const winner=ranked[0];
-  if(!winner||(["best","worst","recovery"].includes(key)&&!winner[key]))return '';
+  if(!winner)return '';
   const names=ranked.filter(p=>p[key]===winner[key]).map(p=>name(p.id)).join(', ');
-  const value=['count','best','worst'].includes(key)?winner[key]+' игр':money(winner[key]);
+  const value=key==='count'?winner[key]+' игр':money(winner[key]);
   return btn(`<span class="award-icon" aria-hidden="true">${icon}</span><small>${title}</small><b>${names}</b>${value}`,`showAward(${index})`,'tile');
  }).join('');
  return btn(lifetime?'За выбранный период':'Рекорды за всю историю','lifetime=!lifetime;draw()','full')+
